@@ -4,6 +4,8 @@ import { showToast, showConfirm, showError } from '../services/alertService';
 import AuthScreen from '../components/AuthScreen';
 import Lobby from '../components/Lobby';
 import GameArea from '../components/GameArea';
+import WinterScene from '../components/WinterScene';
+import Logo from '../components/Logo';
 
 // Admin-only create room panel
 function AdminHome({ session, onJoinRoom }) {
@@ -46,7 +48,7 @@ function AdminHome({ session, onJoinRoom }) {
   return (
     <div className="auth-container">
       <div className="auth-card" style={{ maxWidth: '480px' }}>
-        <h1 className="hero-title" style={{ fontSize: '2.75rem' }}>Host panel</h1>
+        <h1 className="hero-title">Host panel</h1>
         <p className="hero-subtitle">Create a new gift exchange room</p>
 
         <div className="input-group">
@@ -62,11 +64,11 @@ function AdminHome({ session, onJoinRoom }) {
           <input
             type="checkbox"
             id="joinCheck"
-            style={{ width: '16px', height: '16px', accentColor: '#2E7D32' }}
+            style={{ width: '16px', height: '16px', accentColor: '#1f3b78' }}
             checked={joinAsPlayer}
             onChange={e => setJoinAsPlayer(e.target.checked)}
           />
-          <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a6b4a', fontWeight: 500, fontSize: '0.9rem' }}>
+          <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a5a78', fontWeight: 500, fontSize: '0.9rem' }}>
             Join as a participant
           </label>
         </div>
@@ -183,10 +185,11 @@ function AdminApp() {
 
   return (
     <div className="App">
+      <WinterScene />
       <nav className="navbar">
-        <img src="/logo.png" alt="Christmas Party" className="logo-image" onError={(e) => e.target.style.display = 'none'} />
+        <Logo />
         {session && (
-          <div className="navbar-actions" style={{ display: 'flex', gap: '8px', minWidth: 0 }}>
+          <div className="navbar-actions">
             {roomId && <button className="logout leave-room" onClick={handleLeaveRoom}>Leave room</button>}
             <button className="logout" onClick={handleLogout}>Log out</button>
           </div>
@@ -197,15 +200,15 @@ function AdminApp() {
         {!session ? (
           <>
             <div className="text-section"><AuthScreen /></div>
-            <div className="image-section"><img src="/cat-gift.png" alt="Christmas Cat" className="hero-image" /></div>
+            <div className="image-section"><img src="/cat-gift.png" alt="" className="hero-image" /></div>
           </>
         ) : !roomId ? (
           <>
             <div className="text-section"><AdminHome session={session} onJoinRoom={setRoomId} /></div>
-            <div className="image-section"><img src="/cat-gift.png" alt="Christmas Cat" className="hero-image" /></div>
+            <div className="image-section"><img src="/cat-gift.png" alt="" className="hero-image" /></div>
           </>
         ) : !roomData ? (
-          <div style={{ color: '#2E7D32', fontSize: '1.25rem', fontWeight: 500 }}>Loading party</div>
+          <div className="page-loading">Loading party</div>
         ) : (
           <>
             <div className="text-section">
@@ -235,7 +238,7 @@ function AdminApp() {
             </div>
             {!roomData.reveal_phase && (
               <div className="image-section">
-                <img src="/cat-gift.png" alt="Christmas Cat" className="hero-image" />
+                <img src="/cat-gift.png" alt="" className="hero-image" />
               </div>
             )}
           </>

@@ -105,13 +105,13 @@ function Home({ guestProfile, onJoinRoom }) {
               width: '56px',
               height: '56px',
               borderRadius: '50%',
-              border: '2px solid #2E7D32',
+              border: '2px solid #1f3b78',
               objectFit: 'cover',
               flexShrink: 0,
             }}
           />
           <div>
-            <h1 className="hero-title" style={{ fontSize: '2.25rem', margin: 0 }}>
+            <h1 className="hero-title compact" style={{ margin: 0 }}>
               Party Lobby
             </h1>
             <p className="hero-subtitle" style={{ margin: 0, fontSize: '0.9rem' }}>
@@ -122,16 +122,16 @@ function Home({ guestProfile, onJoinRoom }) {
 
         {/* JOIN SECTION */}
         <div style={{
-          background: '#f5faf5',
+          background: '#f4f7fd',
           padding: '20px',
           borderRadius: '16px',
-          border: '1px solid #d8e8d8',
+          border: '1px solid #dfe7f4',
         }}>
           <label style={{
             display: 'block',
             textAlign: 'center',
             marginBottom: '12px',
-            color: '#4a6b4a',
+            color: '#4a5a78',
             fontWeight: 500,
             fontSize: '0.9rem',
           }}>
@@ -145,6 +145,7 @@ function Home({ guestProfile, onJoinRoom }) {
               value={joinCode}
               onChange={e => setJoinCode(e.target.value)}
               maxLength={6}
+              aria-label="Room code"
               style={{ textTransform: 'uppercase', letterSpacing: '4px', fontWeight: 600 }}
             />
             <button className="modern-btn" onClick={handleJoinRoom} disabled={loading}>
@@ -155,7 +156,7 @@ function Home({ guestProfile, onJoinRoom }) {
 
         <div style={{
           textAlign: 'center',
-          color: '#7a9a7a',
+          color: '#5f6d8a',
           fontWeight: 500,
           margin: '20px 0',
           fontSize: '0.85rem',
@@ -165,23 +166,23 @@ function Home({ guestProfile, onJoinRoom }) {
 
         {/* CREATE / HOST SECTION */}
         <div style={{
-          border: '1.5px dashed #2E7D32',
+          border: '1.5px dashed #1f3b78',
           padding: '20px',
           borderRadius: '16px',
-          background: '#eef5ee',
+          background: '#eef3fb',
         }}>
-          <h3 style={{ color: '#1a2e1a', marginTop: 0, marginBottom: '12px', textAlign: 'center', fontSize: '1.05rem' }}>
+          <h3 style={{ color: '#13233f', marginTop: 0, marginBottom: '12px', textAlign: 'center', fontSize: '1.05rem' }}>
             Host a new room
           </h3>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
             <input
               type="checkbox"
               id="joinCheck"
-              style={{ width: '16px', height: '16px', accentColor: '#2E7D32' }}
+              style={{ width: '16px', height: '16px', accentColor: '#1f3b78' }}
               checked={joinAsPlayer}
               onChange={e => setJoinAsPlayer(e.target.checked)}
             />
-            <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a6b4a', fontWeight: 500, fontSize: '0.9rem' }}>
+            <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a5a78', fontWeight: 500, fontSize: '0.9rem' }}>
               I want to join as a player too
             </label>
           </div>

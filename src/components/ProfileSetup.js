@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { saveGuestProfile, updateGuestProfile } from '../services/guestProfile';
 import { AVATARS } from '../assets/christmasAvatars';
 
+// Only autofocus with a fine pointer (desktop). On phones it scrolls the
+// avatar picker out of view and pops the keyboard immediately.
+const canAutofocus = typeof window !== 'undefined'
+  && typeof window.matchMedia === 'function'
+  && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 function ProfileSetup({ existingProfile, onComplete, onCancel }) {
   const [name, setName]         = useState(existingProfile?.name || '');
   const [avatarId, setAvatarId] = useState(existingProfile?.avatarId || 1);
@@ -26,7 +32,7 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
       <div className="auth-card" style={{ maxWidth: '520px' }}>
 
         {/* Header */}
-        <h1 className="hero-title" style={{ fontSize: '2.75rem' }}>
+        <h1 className="hero-title">
           {existingProfile ? 'Edit profile' : 'Gift Exchange'}
         </h1>
         <p className="hero-subtitle">
@@ -46,18 +52,18 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
                 width: '96px',
                 height: '96px',
                 borderRadius: '50%',
-                border: '3px solid #2E7D32',
+                border: '3px solid #1f3b78',
                 objectFit: 'cover',
               }}
             />
-            <p style={{ color: '#4a6b4a', fontSize: '0.85rem', marginTop: '8px', marginBottom: 0, fontWeight: 500 }}>
+            <p style={{ color: '#4a5a78', fontSize: '0.85rem', marginTop: '8px', marginBottom: 0, fontWeight: 500 }}>
               {selectedAvatar.name}
             </p>
           </div>
 
           {/* Avatar Grid */}
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ fontWeight: 500, color: '#4a6b4a', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
+            <label style={{ fontWeight: 500, color: '#4a5a78', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
               Select character
             </label>
             <div className="profile-avatar-grid" style={{
@@ -75,9 +81,9 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
                     padding: '4px',
                     borderRadius: '50%',
                     border: avatarId === avatar.id
-                      ? '3px solid #2E7D32'
+                      ? '3px solid #1f3b78'
                       : '3px solid transparent',
-                    background: avatarId === avatar.id ? '#eef5ee' : 'transparent',
+                    background: avatarId === avatar.id ? '#eef3fb' : 'transparent',
                     cursor: 'pointer',
                     transition: 'border-color 0.15s, background-color 0.15s',
                   }}
@@ -100,14 +106,15 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
 
           {/* Name Input */}
           <div className="input-group">
-            <label>Your name</label>
+            <label htmlFor="guest-name">Your name</label>
             <input
+              id="guest-name"
               type="text"
               placeholder="Kent"
               value={name}
               onChange={e => { setName(e.target.value); setError(''); }}
               maxLength={30}
-              autoFocus
+              autoFocus={canAutofocus}
             />
             {error && (
               <p style={{ color: '#C62828', fontSize: '0.85rem', marginTop: '6px', marginBottom: 0 }}>

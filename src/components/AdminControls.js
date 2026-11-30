@@ -3,17 +3,17 @@ import React from 'react';
 function AdminControls({ isRevealed, actions, canViewMasterList, showMasterList, onToggleMasterList, hasSecretResult }) {
   return (
     <div style={{
-      background: '#f5faf5',
+      background: '#f4f7fd',
       padding: '20px',
       borderRadius: '16px',
       marginBottom: '24px',
-      border: '1px solid #d8e8d8',
+      border: '1px solid #dfe7f4',
     }}>
       <p style={{
         margin: '0 0 12px 0',
         fontSize: '0.8rem',
         fontWeight: 500,
-        color: '#4a6b4a',
+        color: '#4a5a78',
       }}>
         Host controls
       </p>
@@ -29,12 +29,12 @@ function AdminControls({ isRevealed, actions, canViewMasterList, showMasterList,
       ) : (
         <div style={{
           padding: '12px 16px',
-          background: '#eef5ee',
-          color: '#2E7D32',
+          background: '#eef3fb',
+          color: '#1f3b78',
           borderRadius: '10px',
           fontWeight: 600,
           textAlign: 'center',
-          border: '1px solid #d8e8d8',
+          border: '1px solid #dfe7f4',
         }}>
           Results are live
         </div>

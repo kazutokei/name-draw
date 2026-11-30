@@ -51,7 +51,7 @@ function ParticipantTree({ players = [], myPlayer }) {
           aria-hidden="true"
         >
           {/* Ground shadow */}
-          <ellipse cx="200" cy="404" rx="110" ry="14" fill="#d8e8d8" />
+          <ellipse cx="200" cy="404" rx="130" ry="16" fill="#f7faff" opacity="0.9" />
 
           {/* Trunk */}
           <rect x="176" y="348" width="48" height="52" rx="6" fill="#6d4c41" />
@@ -122,12 +122,12 @@ function ParticipantTree({ players = [], myPlayer }) {
             left: '50%',
             transform: 'translate(-50%, -50%)',
             background: 'rgba(255, 255, 255, 0.92)',
-            color: '#1a2e1a',
+            color: '#13233f',
             padding: '8px 16px',
             borderRadius: '10px',
             fontSize: '0.85rem',
             fontWeight: 500,
-            border: '1px solid #d8e8d8',
+            border: '1px solid #dfe7f4',
             whiteSpace: 'nowrap',
           }}>
             Waiting for players to join
@@ -240,13 +240,7 @@ function ParticipantTree({ players = [], myPlayer }) {
       )}
 
       {/* Quiet caption below tree */}
-      <p style={{
-        margin: '8px 0 0 0',
-        fontSize: '0.85rem',
-        fontWeight: 500,
-        color: '#4a6b4a',
-        fontVariantNumeric: 'tabular-nums',
-      }}>
+      <p className="participant-tree-caption">
         {players.length} {players.length === 1 ? 'participant' : 'participants'} on the tree
       </p>
     </div>

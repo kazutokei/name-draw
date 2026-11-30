@@ -44,7 +44,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
       }}>
         {/* Room Code Ticket */}
         <div className="lobby-room-code" style={{
-          background: '#1a2e1a',
+          background: '#13233f',
           color: 'white',
           padding: '16px',
           borderRadius: '14px',
@@ -56,7 +56,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
           minWidth: 0,
         }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '0.75rem', color: '#a5c0a5', marginBottom: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: '#a9bbe0', marginBottom: '4px' }}>
               Room code
             </div>
             <div style={{
@@ -73,11 +73,12 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
 
           <button
             type="button"
+            className="lobby-icon-btn"
             onClick={handleCopyCode}
             title={copied ? 'Copied' : 'Copy room code'}
             aria-label={copied ? 'Copied' : 'Copy room code'}
             style={{
-              background: copied ? '#2E7D32' : 'rgba(255,255,255,0.12)',
+              background: copied ? '#1f3b78' : 'rgba(255,255,255,0.12)',
               border: '1px solid rgba(255,255,255,0.18)',
               color: 'white',
               borderRadius: '8px',
@@ -96,19 +97,20 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
 
         {/* Gift Budget Tile */}
         <div style={{
-          background: '#eef5ee',
+          background: '#eef3fb',
           padding: '16px',
           borderRadius: '14px',
-          border: '1px solid #d8e8d8',
+          border: '1px solid #dfe7f4',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: '12px',
+          minWidth: 0,
         }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div style={{
               fontSize: '0.75rem',
-              color: '#4a6b4a',
+              color: '#4a5a78',
               marginBottom: '4px',
               display: 'flex',
               alignItems: 'center',
@@ -117,7 +119,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
               <Tag size={13} strokeWidth={1.5} />
               <span>{APP_TEXT.priceLabel}</span>
             </div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 600, color: '#2E7D32' }}>
+            <div className="lobby-budget-value" style={{ fontSize: '1.15rem', fontWeight: 600, color: '#1f3b78' }}>
               {priceRule || 'Open budget'}
             </div>
           </div>
@@ -125,12 +127,14 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
           {isHost && !editingBudget && (
             <button
               type="button"
+              className="lobby-icon-btn"
               onClick={() => setEditingBudget(true)}
               title="Edit budget"
+              aria-label="Edit budget"
               style={{
                 background: 'white',
-                border: '1px solid #d0ddd0',
-                color: '#4a6b4a',
+                border: '1px solid #cbd7ea',
+                color: '#4a5a78',
                 borderRadius: '8px',
                 padding: '8px',
                 cursor: 'pointer',
@@ -147,14 +151,14 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
       {/* Inline Budget Editor (Host only, toggles open) */}
       {isHost && editingBudget && (
         <div style={{
-          background: '#f5faf5',
+          background: '#f4f7fd',
           padding: '16px',
           borderRadius: '12px',
-          border: '1px solid #d8e8d8',
+          border: '1px solid #dfe7f4',
           marginBottom: '24px',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#4a6b4a' }}>
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#4a5a78' }}>
               Set gift budget
             </label>
             <button
@@ -163,7 +167,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#7a9a7a',
+                color: '#5f6d8a',
                 fontSize: '0.8rem',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
@@ -194,8 +198,8 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
 
       {/* 2. PARTICIPANTS STATUS BAR (full tree rendered on the right) */}
       <div className="lobby-participant-status" style={{
-        background: '#fafcfa',
-        border: '1px solid #d8e8d8',
+        background: '#fafbfe',
+        border: '1px solid #dfe7f4',
         borderRadius: '12px',
         padding: '12px 16px',
         marginBottom: '20px',
@@ -203,14 +207,14 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
         justifyContent: 'space-between',
         alignItems: 'center',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1a2e1a', fontWeight: 500, fontSize: '0.9rem' }}>
-          <Users size={16} strokeWidth={1.5} style={{ color: '#2E7D32' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#13233f', fontWeight: 500, fontSize: '0.9rem' }}>
+          <Users size={16} strokeWidth={1.5} style={{ color: '#1f3b78' }} />
           <span>Participants</span>
         </div>
         <span className="lobby-player-count" style={{
           fontSize: '0.8rem',
-          color: '#2E7D32',
-          background: '#eef5ee',
+          color: '#1f3b78',
+          background: '#eef3fb',
           padding: '4px 10px',
           borderRadius: '999px',
           fontWeight: 600,
@@ -230,8 +234,8 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
       {/* 3. SECRET WISHLIST (if playing) */}
       {myPlayer && (
         <div style={{
-          background: '#f5faf5',
-          border: '1px solid #d8e8d8',
+          background: '#f4f7fd',
+          border: '1px solid #dfe7f4',
           borderRadius: '14px',
           padding: '16px',
           marginBottom: isHost ? '20px' : '0',
@@ -248,12 +252,12 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
               gap: '6px',
               fontSize: '0.85rem',
               fontWeight: 500,
-              color: '#1a2e1a',
+              color: '#13233f',
             }}>
               <Gift size={15} strokeWidth={1.5} style={{ color: '#C62828' }} />
               <span>Your secret wishlist</span>
             </label>
-            <span style={{ fontSize: '0.75rem', color: '#7a9a7a' }}>
+            <span style={{ fontSize: '0.75rem', color: '#5f6d8a' }}>
               Hidden until reveal
             </span>
           </div>
@@ -280,7 +284,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
               className="modern-btn"
               onClick={handleSaveWishlist}
               style={{
-                background: isSaved ? '#2E7D32' : '#1a2e1a',
+                background: isSaved ? '#1f3b78' : '#13233f',
                 minWidth: '84px',
                 padding: '10px 16px',
                 fontSize: '0.9rem',
@@ -304,7 +308,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
           alignItems: 'center',
           gap: '10px',
           paddingTop: '16px',
-          borderTop: '1px solid #d8e8d8',
+          borderTop: '1px solid #dfe7f4',
         }}>
           <button
             className="btn-primary"
@@ -343,13 +347,13 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
         <div style={{
           marginTop: '16px',
           textAlign: 'center',
-          color: '#2E7D32',
+          color: '#1f3b78',
           fontWeight: 500,
           fontSize: '0.875rem',
-          background: '#eef5ee',
+          background: '#eef3fb',
           padding: '10px',
           borderRadius: '10px',
-          border: '1px solid #d8e8d8',
+          border: '1px solid #dfe7f4',
         }}>
           Ready to play — waiting for host to start
         </div>

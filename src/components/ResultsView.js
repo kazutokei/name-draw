@@ -11,19 +11,19 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
           const gifter = giftNumber ? players[giftNumber - 1] : null;
           return (
             <div key={p.id} style={{
-              background: '#fafcfa',
+              background: '#fafbfe',
               padding: '16px 20px',
               borderRadius: '12px',
               textAlign: 'left',
-              border: '1px solid #d8e8d8',
+              border: '1px solid #dfe7f4',
             }}>
-              <div style={{ fontWeight: 600, fontSize: '1rem', color: '#1a2e1a', marginBottom: '4px' }}>
+              <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: '#13233f', marginBottom: '4px' }}>
                 {p.name}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#4a6b4a', fontSize: '0.875rem' }}>Gets gift from</span>
-                <span style={{ fontWeight: 600, color: '#C62828' }}>{gifter ? gifter.name : 'Pending'}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                <span style={{ color: '#4a5a78', fontSize: '0.875rem' }}>Gets gift from</span>
+                <span className="result-name" style={{ fontWeight: 600, color: '#C62828', textAlign: 'right' }}>{gifter ? gifter.name : 'Pending'}</span>
               </div>
             </div>
           );
@@ -36,8 +36,8 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
   if (!isRevealed) {
     return (
       <div style={{ padding: '48px 0' }}>
-        <h2 style={{ margin: '0 0 8px 0', color: '#1a2e1a' }}>{APP_TEXT.secretTitle}</h2>
-        <p style={{ color: '#4a6b4a', margin: 0 }}>{APP_TEXT.secretBody}</p>
+        <h2 style={{ margin: '0 0 8px 0', color: '#13233f' }}>{APP_TEXT.secretTitle}</h2>
+        <p style={{ color: '#4a5a78', margin: 0 }}>{APP_TEXT.secretBody}</p>
       </div>
     );
   }
@@ -47,12 +47,12 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
 
   return (
     <div>
-      <p style={{ color: '#4a6b4a', fontSize: '0.9rem', fontWeight: 500, margin: '0 0 16px 0' }}>
+      <p style={{ color: '#4a5a78', fontSize: '0.9rem', fontWeight: 500, margin: '0 0 16px 0' }}>
         {APP_TEXT.revealHeader}
       </p>
 
       <div style={{
-        background: '#fafcfa',
+        background: '#fafbfe',
         border: '2px solid #C62828',
         borderRadius: '16px',
         padding: '32px 20px',
@@ -66,15 +66,15 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
 
             {myGiftPerson.wishlist && (
               <div style={{ marginTop: '24px' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 500, color: '#7a9a7a', marginBottom: '8px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 500, color: '#5f6d8a', marginBottom: '8px' }}>
                   Their wish
                 </div>
-                <div style={{
-                  background: '#eef5ee',
+                <div className="result-wishlist" style={{
+                  background: '#eef3fb',
                   padding: '16px',
                   borderRadius: '10px',
-                  color: '#1a2e1a',
-                  border: '1px solid #d8e8d8',
+                  color: '#13233f',
+                  border: '1px solid #dfe7f4',
                 }}>
                   {myGiftPerson.wishlist}
                 </div>
@@ -82,11 +82,11 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
             )}
           </>
         ) : (
-          <p style={{ color: '#4a6b4a', margin: 0 }}>No number selected</p>
+          <p style={{ color: '#4a5a78', margin: 0 }}>No number selected</p>
         )}
       </div>
 
-      <p style={{ color: '#7a9a7a', fontSize: '0.875rem', margin: 0 }}>
+      <p style={{ color: '#5f6d8a', fontSize: '0.875rem', margin: 0 }}>
         {APP_TEXT.revealQuote}
       </p>
     </div>

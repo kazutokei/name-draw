@@ -9,6 +9,8 @@ import Home from '../components/Home';
 import Lobby from '../components/Lobby';
 import GameArea from '../components/GameArea';
 import ParticipantTree from '../components/ParticipantTree';
+import WinterScene from '../components/WinterScene';
+import Logo from '../components/Logo';
 
 function GuestApp() {
   const [guestProfile, setGuestProfile] = useState(null);
@@ -176,11 +178,20 @@ function GuestApp() {
   // --- RENDER ---
   if (!profileChecked) return null;
 
+  const heroArt = (
+    <div className="image-section">
+      <p className="scene-greeting">Happy Holidays</p>
+      <p className="scene-greeting-sub">Swap gifts, share the cheer</p>
+      <img src="/cat-gift.png" alt="" className="hero-image" />
+    </div>
+  );
+
   return (
     <div className="App">
+      <WinterScene />
       <nav className="navbar">
-        <img src="/logo.png" alt="Gift Exchange" className="logo-image" onError={(e) => e.target.style.display = 'none'} />
-        <div className="navbar-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center', minWidth: 0 }}>
+        <Logo />
+        <div className="navbar-actions">
           {roomId && (
             <button className="logout leave-room" onClick={handleLeaveRoom}>Leave room</button>
           )}
@@ -191,99 +202,47 @@ function GuestApp() {
                 className="logout guest-profile-button"
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-expanded={menuOpen}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '6px 12px 6px 6px',
-                }}
+                aria-haspopup="menu"
+                aria-label={`Profile menu for ${guestProfile.name}`}
               >
                 {currentAvatarUrl && (
                   <img
                     src={currentAvatarUrl}
                     alt=""
                     style={{
-                      width: '24px',
-                      height: '24px',
+                      width: '28px',
+                      height: '28px',
                       borderRadius: '50%',
                       objectFit: 'cover',
-                      border: '1.5px solid #2E7D32',
+                      border: '1.5px solid #1f3b78',
                     }}
                   />
                 )}
-                <span className="guest-profile-name" style={{ color: '#1a2e1a', fontWeight: 500 }}>{guestProfile.name}</span>
-                <ChevronDown size={16} strokeWidth={1.5} style={{ color: '#4a6b4a' }} />
+                <span className="guest-profile-name">{guestProfile.name}</span>
+                <ChevronDown size={16} strokeWidth={1.5} style={{ color: '#4a5a78', flexShrink: 0 }} />
               </button>
 
               {menuOpen && (
-                <div style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 'calc(100% + 8px)',
-                  width: '200px',
-                  background: 'white',
-                  border: '1px solid #d8e8d8',
-                  borderRadius: '12px',
-                  boxShadow: '0 8px 24px rgba(26, 46, 26, 0.12)',
-                  padding: '8px',
-                  zIndex: 50,
-                  textAlign: 'left',
-                }}>
-                  <div style={{
-                    padding: '6px 8px 8px 8px',
-                    borderBottom: '1px solid #eef5ee',
-                    marginBottom: '4px',
-                    fontSize: '0.75rem',
-                    color: '#7a9a7a',
-                  }}>
+                <div className="profile-menu" role="menu">
+                  <div className="profile-menu-meta">
                     Saved for {daysLeft} {daysLeft === 1 ? 'day' : 'days'}
                   </div>
 
                   <button
                     type="button"
+                    role="menuitem"
+                    className="profile-menu-item"
                     onClick={() => { setMenuOpen(false); setEditingProfile(true); }}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '8px',
-                      border: 'none',
-                      background: 'transparent',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      color: '#1a2e1a',
-                      fontSize: '0.875rem',
-                      fontWeight: 500,
-                      fontFamily: 'inherit',
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#eef5ee'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                   >
-                    <Pencil size={16} strokeWidth={1.5} style={{ color: '#4a6b4a' }} />
+                    <Pencil size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
                     <span>Edit profile</span>
                   </button>
 
                   <button
                     type="button"
+                    role="menuitem"
+                    className="profile-menu-item danger"
                     onClick={handleResetProfile}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '8px',
-                      border: 'none',
-                      background: 'transparent',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      color: '#C62828',
-                      fontSize: '0.875rem',
-                      fontWeight: 500,
-                      fontFamily: 'inherit',
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#fdecea'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                   >
                     <RotateCcw size={16} strokeWidth={1.5} />
                     <span>Switch guest</span>
@@ -306,9 +265,7 @@ function GuestApp() {
                 onCancel={() => setEditingProfile(false)}
               />
             </div>
-            <div className="image-section">
-              <img src="/cat-gift.png" alt="Gift Cat" className="hero-image" />
-            </div>
+            {heroArt}
           </>
         ) : !roomId ? (
           /* 2. Profile exists, no room → show Home (room entry) */
@@ -316,15 +273,11 @@ function GuestApp() {
             <div className="text-section">
               <Home guestProfile={guestProfile} onJoinRoom={setRoomId} />
             </div>
-            <div className="image-section">
-              <img src="/cat-gift.png" alt="Gift Cat" className="hero-image" />
-            </div>
+            {heroArt}
           </>
         ) : !roomData ? (
           /* 3. Loading room */
-          <div style={{ color: '#2E7D32', fontSize: '1.25rem', fontWeight: 500 }}>
-            Loading party
-          </div>
+          <div className="page-loading">Loading party</div>
         ) : (
           /* 4. Inside a room */
           <>
@@ -355,9 +308,9 @@ function GuestApp() {
             {!roomData.reveal_phase && (
               <div className="image-section">
                 {!roomData.is_started ? (
-                <ParticipantTree players={participants} myPlayer={myParticipant} />
+                  <ParticipantTree players={participants} myPlayer={myParticipant} />
                 ) : (
-                  <img src="/cat-gift.png" alt="Gift Cat" className="hero-image" />
+                  <img src="/cat-gift.png" alt="" className="hero-image" />
                 )}
               </div>
             )}
