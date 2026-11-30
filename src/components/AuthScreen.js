@@ -32,12 +32,12 @@ function AuthScreen() {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h1 className="hero-title">{isRegistering ? "Join the Party" : "Welcome Back"}</h1>
-        <p className="hero-subtitle">Sign in to start exchanging gifts!</p>
+        <h1 className="hero-title">{isRegistering ? "Create host account" : "Host sign in"}</h1>
+        <p className="hero-subtitle">Sign in to manage party rooms</p>
         
         <form onSubmit={handleAuth}>
           <div className="input-group">
-            <label>Email Address</label>
+            <label>Email address</label>
             <input type="email" value={email} onChange={e => setEmail(e.target.value)} required />
           </div>
           <div className="input-group">
@@ -45,12 +45,12 @@ function AuthScreen() {
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
           </div>
           <button className="btn-primary" disabled={loading}>
-            {loading ? (isRegistering ? "Creating Account..." : "Logging In...") : (isRegistering ? "Sign Up" : "Log In")}
+            {loading ? "Signing in" : (isRegistering ? "Sign up" : "Log in")}
           </button>
         </form>
         
         <p className="auth-toggle" onClick={() => setIsRegistering(!isRegistering)}>
-          {isRegistering ? "Already have an account? Log In" : "Need an account? Sign Up"}
+          {isRegistering ? "Already have an account? Log in" : "Need an account? Sign up"}
         </p>
       </div>
     </div>

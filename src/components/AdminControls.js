@@ -1,54 +1,61 @@
 import React from 'react';
 
-function AdminControls({ isRevealed, actions }) {
+function AdminControls({ isRevealed, actions, canViewMasterList, showMasterList, onToggleMasterList, hasSecretResult }) {
   return (
     <div style={{
-      background: 'white', 
-      padding: '20px', 
-      borderRadius: '20px', 
-      marginBottom: '30px',
-      border: '2px solid #f0f0f0',
-      boxShadow: '0 5px 15px rgba(0,0,0,0.03)'
+      background: '#f4f7fd',
+      padding: '20px',
+      borderRadius: '16px',
+      marginBottom: '24px',
+      border: '1px solid #dfe7f4',
     }}>
       <p style={{
-        margin: '0 0 15px 0', 
-        fontSize: '0.75rem', 
-        fontWeight: '800', 
-        color: '#bbb', 
-        textTransform: 'uppercase', 
-        letterSpacing: '1px'
+        margin: '0 0 12px 0',
+        fontSize: '0.8rem',
+        fontWeight: 500,
+        color: '#4a5a78',
       }}>
-        Host Controls
+        Host controls
       </p>
-      
+
       {!isRevealed ? (
-        <button 
-          className="btn-primary" 
-          onClick={actions.revealAll} 
-          style={{background: '#FF9800', boxShadow: '0 4px 0 #F57C00'}}
+        <button
+          className="btn-primary"
+          onClick={actions.revealAll}
+          style={{ background: '#C62828' }}
         >
-          REVEAL ALL RESULTS
+          Reveal all results
         </button>
       ) : (
         <div style={{
-          padding: '15px', 
-          background: '#E8F5E9', 
-          color: '#2E7D32', 
-          borderRadius: '12px', 
-          fontWeight: 'bold',
+          padding: '12px 16px',
+          background: '#eef3fb',
+          color: '#1f3b78',
+          borderRadius: '10px',
+          fontWeight: 600,
           textAlign: 'center',
-          border: '1px solid #C8E6C9'
+          border: '1px solid #dfe7f4',
         }}>
-          RESULTS ARE LIVE
+          Results are live
         </div>
       )}
-      
-      <button 
-        className="btn-secondary" 
-        onClick={actions.resetGame} 
-        style={{marginTop: '15px', border:'none', color:'#999', textDecoration:'underline'}}
+
+      {canViewMasterList && (
+        <button
+          className="btn-secondary"
+          onClick={onToggleMasterList}
+          style={{ marginTop: '12px' }}
+        >
+          {showMasterList && hasSecretResult ? 'View my secret result' : showMasterList ? 'View participant results' : 'View master list'}
+        </button>
+      )}
+
+      <button
+        className="btn-secondary"
+        onClick={actions.resetGame}
+        style={{ marginTop: '12px' }}
       >
-        Reset Game
+        Reset game
       </button>
     </div>
   );

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import App from './App';
+import GuestApp from './pages/GuestApp';
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+test('renders guest profile setup by default', () => {
+  render(<GuestApp />);
+  const heading = screen.getByText(/Gift Exchange/i);
+  expect(heading).toBeInTheDocument();
 });

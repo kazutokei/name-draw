@@ -1,23 +1,26 @@
 # Gift Exchange Party App
 
-A modern, real-time web application for hosting virtual Gift Exchanges (like Secret Santa or White Elephant). Built with React and Supabase, this app provides a seamless, synchronous experience for all party guests whether they are in the same room or across the world.
+A modern, real-time web application for hosting virtual Gift Exchanges (like Secret Santa or White Elephant). Guests don't need an account: they create a lightweight profile (name + avatar), then create or join a room with a 6-letter code.
 
 ## Features
 
+- **No guest sign-up:** A profile is stored in the browser (localStorage, 3-day expiry) and can be edited or reset at any time.
+- **Instant rooms:** Any guest can create a room and become its host, or join an existing room with a code.
 - **Real-Time Multiplayer:** Instant state synchronization across all players using Supabase Realtime subscriptions.
-- **Host Controls:** The lobby host has administrative power to set the theme/budget, start the game, and reveal the final results.
-- **Room Codes:** Secure, randomly generated 6-letter room codes make joining a private party extremely easy.
-- **Interactive Gift Grid:** A fun, bouncy grid where players take turns picking gifts.
-- **Wishlist Support:** Players can secretly log their wishlists to give their assigned person some hints.
-- **Responsive & Accessible:** Fully optimized for mobile devices and small screens. Built with inclusive language to suit any celebration.
-- **Row-Level Security (RLS):** Fully secured database structure ensuring players can only join and interact with authorized game data.
+- **Host Controls:** The room host sets the theme/budget, starts the game, and reveals the final results.
+- **Room Codes:** Secure, randomly generated 6-letter room codes keep each party private.
+- **Interactive Gift Grid:** Players take turns picking gifts from a shared grid.
+- **Wishlist Support:** Players can secretly save wishlists to give their assigned person hints.
+- **Participant Tree:** Live avatars and participant status while the lobby fills up.
+- **Responsive & Accessible:** Optimized for mobile and desktop, with inclusive language.
+- **Row-Level Security (RLS):** Database policies allow guest access without exposing anything beyond the party data.
 
 ## Technology Stack
 
-- **Frontend:** React.js, CSS3 (CSS Grid, Flexbox, Glassmorphism UI)
-- **Backend/Database:** Supabase (PostgreSQL)
-- **Authentication:** Supabase Auth (Email/Password)
-- **Animations:** `react-confetti`, custom CSS keyframes
+- **Frontend:** React 19, React Router, CSS3 (Grid, Flexbox, design tokens)
+- **Backend/Database:** Supabase (PostgreSQL + Realtime)
+- **Authentication:** None for guests; Supabase Auth (Email/Password) only for the optional `/admin` host panel
+- **Animations:** CSS keyframes
 
 ## Getting Started
 
@@ -32,32 +35,37 @@ npm install
 ```
 
 ### 2. Supabase Setup
-Create a new project in Supabase. You will need to create two tables:
+Create a new project in Supabase with two tables:
 - `rooms` (Columns: `id`, `created_at`, `code`, `host_id`, `is_started`, `price_rule`, `reveal_phase`)
-- `participants` (Columns: `id`, `created_at`, `room_id`, `user_id`, `name`, `wishlist`, `picked_number`, `brought_gift`)
+- `participants` (Columns: `id`, `created_at`, `room_id`, `user_id`, `guest_id`, `name`, `avatar_url`, `wishlist`, `picked_number`, `brought_gift`, `joined_at`)
 
-Enable Row Level Security (RLS) on both tables and create permissive policies for `authenticated` users.
+Then run `supabase-migration.sql` in the Supabase SQL Editor. It adds the guest columns, relaxes the old auth-only constraints, and installs the permissive RLS policies used by the guest flow.
 
 ### 3. Environment Variables
 Create a `.env` file in the root directory and add your Supabase credentials:
 ```env
 REACT_APP_SUPABASE_URL=your-supabase-project-url
-REACT_APP_SUPABASE_ANON_KEY=your-supabase-anon-key
+REACT_APP_SUPABASE_KEY=your-supabase-anon-key
 ```
 
 ### 4. Run Locally
 ```bash
 npm start
 ```
-The application will be available at `http://localhost:3000`.
+The guest app will be available at `http://localhost:3000`. The optional host panel is at `http://localhost:3000/admin`.
 
 ## How to Play
 
-1. **Host a Lobby:** One person signs up and clicks "Create & Host". They will be given a 6-letter Room Code.
-2. **Join the Lobby:** The rest of the party signs up and enters the Room Code to join the lobby.
-3. **Set Rules:** The Host sets the "Theme & Budget" (e.g. "$25 limit", "Funny Mugs only"). Guests can write out their secret wishlists.
-4. **Start Game:** The Host starts the game. Guests take turns picking numbers from the interactive gift grid.
-5. **Reveal:** Once everyone has picked, the Host triggers the big reveal. Confetti drops, and everyone finds out who they are buying a gift for!
+1. **Set up your profile:** On first visit, enter a nickname and pick an avatar. No account needed.
+2. **Create or join:** Create a room to become the host, or enter a friend's 6-letter room code.
+3. **Set the rules:** The host sets the theme/budget; everyone can save a secret wishlist.
+4. **Start the game:** Once at least two players have joined, the host starts the exchange.
+5. **Pick gifts:** Players take turns choosing numbers from the gift grid.
+6. **Reveal:** The host triggers the reveal, and everyone finds out who they are buying a gift for.
+
+## Host Panel
+
+The `/admin` route is an optional dashboard for hosts who prefer to sign in with Supabase Auth instead of using a guest profile. Guests never see this screen.
 
 ## License
 This project is open-source and available under the MIT License. Feel free to use it for your own holiday parties!

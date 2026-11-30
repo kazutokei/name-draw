@@ -8,10 +8,10 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.1",
     "@testing-library/user-event": "^13.5.0",
-    "lucide-react": "^1.14.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.2.3",
-    "react-confetti": "^6.4.0",
     "react-dom": "^19.2.3",
+    "react-router-dom": "^7.18.7",
     "react-scripts": "5.0.1",
     "sweetalert2": "^11.26.17",
     "web-vitals": "^2.1.4"

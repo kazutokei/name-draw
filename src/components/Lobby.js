@@ -1,18 +1,29 @@
 import React, { useState } from 'react';
+import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift } from 'lucide-react';
 import { APP_TEXT } from '../config';
 import { showToast } from '../services/alertService';
 
 function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
-  const [newPrice, setNewPrice] = useState("");
-  const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || "");
+  const [newPrice, setNewPrice] = useState('');
+  const [editingBudget, setEditingBudget] = useState(false);
+  const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
   const [isSaved, setIsSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(roomCode);
+      setCopied(true);
+      showToast('Room code copied', 'success');
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const handleSetPrice = () => {
-    // Shows a toast if empty, instead of doing nothing
-    if(!newPrice) return showToast("Please enter a budget amount", "warning");
-    
-    actions.updatePriceRule(newPrice);
-    setNewPrice("");
+    if (!newPrice.trim()) return showToast('Enter a budget amount', 'warning');
+    actions.updatePriceRule(newPrice.trim());
+    setNewPrice('');
+    setEditingBudget(false);
   };
 
   const handleSaveWishlist = () => {
@@ -22,134 +33,335 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
   };
 
   return (
-    <>
-      {/* ROOM CODE BADGE */}
-      <div style={{textAlign: 'center', marginBottom: '30px'}}>
-        <span style={{fontSize: '0.9rem', color: '#888', textTransform: 'uppercase', letterSpacing: '2px', fontWeight:'bold', display:'block', marginBottom:'10px'}}>
-          Room Code
-        </span>
-        <div style={{
-          display: 'inline-block',
-          background: '#2c3e50',
+    <div className="auth-card" style={{ textAlign: 'left' }}>
+
+      {/* 1. TOP INVITE & BUDGET BAR */}
+      <div className="lobby-top-grid" style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+        gap: '12px',
+        marginBottom: '24px',
+      }}>
+        {/* Room Code Ticket */}
+        <div className="lobby-room-code" style={{
+          background: '#13233f',
           color: 'white',
-          padding: '15px 40px',
-          borderRadius: '50px',
-          fontSize: '2.5rem',
-          fontFamily: 'monospace',
-          fontWeight: 'bold',
-          letterSpacing: '5px',
-          boxShadow: '0 10px 20px rgba(44, 62, 80, 0.2)'
+          padding: '16px',
+          borderRadius: '14px',
+          border: '1.5px solid #C62828',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '8px',
+          minWidth: 0,
         }}>
-          {roomCode}
-        </div>
-        <p style={{color: '#999', marginTop:'10px', fontSize:'0.9rem'}}>Share this code to invite friends!</p>
-      </div>
-      
-      {/* PRICE RULE DISPLAY */}
-      <div style={{background: '#E8F5E9', padding: '20px', borderRadius: '20px', marginBottom: '30px', textAlign: 'center'}}>
-        <strong style={{color: '#2E7D32', display:'block', marginBottom:'5px', textTransform:'uppercase', letterSpacing:'1px', fontSize:'0.8rem'}}>
-          {APP_TEXT.priceLabel || "BUDGET / RULE"}
-        </strong>
-        <span style={{fontSize: '1.5rem', fontWeight: '800', color: '#2E7D32', display: 'block', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}} title={priceRule || "Open Budget"}>
-          {priceRule || "Open Budget"}
-        </span>
-      </div>
-
-      {isHost ? (
-        // --- HOST CONTROLS ---
-        <div className="admin-panel" style={{marginBottom: '30px'}}>
-          <label style={{fontWeight:'bold', color:'#555', marginLeft:'10px'}}>Update Theme / Budget</label>
-          
-          <div className="modern-input-group" style={{marginTop:'5px', marginBottom:'20px'}}>
-            <input 
-              className="modern-input"
-              placeholder="e.g. 500 PHP or 'Funny Hats'" 
-              value={newPrice} 
-              onChange={(e) => setNewPrice(e.target.value)} 
-              style={{fontSize: '1.1rem'}} 
-            />
-            <button className="modern-btn" style={{minWidth:'100px', padding:'0 25px'}} onClick={handleSetPrice}>
-              SET
-            </button>
-          </div>
-          
-          {myPlayer && (
-            <div className="input-group" style={{textAlign:'left', marginTop:'20px'}}>
-              <label>Your Wishlist</label>
-              <textarea 
-                rows="1"
-                style={{width: '100%', padding: '15px', borderRadius: '12px', border: '2px solid #eee', resize:'none'}}
-                placeholder="What do you want?"
-                value={myWishlist}
-                onChange={(e) => setMyWishlist(e.target.value)}
-              />
-              <button className="btn-secondary" style={{marginTop:'10px', borderRadius:'12px'}} onClick={handleSaveWishlist}>
-                 {isSaved ? "Saved" : "Save My Wishlist"}
-              </button>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: '0.75rem', color: '#a9bbe0', marginBottom: '4px' }}>
+              Room code
             </div>
-          )}
+            <div style={{
+              fontSize: '1.35rem',
+              fontFamily: 'monospace',
+              fontWeight: 600,
+              letterSpacing: '2px',
+              fontVariantNumeric: 'tabular-nums',
+              lineHeight: 1.1,
+            }}>
+              {roomCode}
+            </div>
+          </div>
 
-          <hr style={{width:'100%', borderTop:'2px solid #f0f0f0', margin:'30px 0'}}/>
-          
-          <button className="btn-primary" onClick={actions.startGame} style={{padding:'20px', fontSize:'1.2rem', marginBottom:'15px'}}>
-            START GAME &rarr;
-          </button>
-          <button className="btn-secondary" onClick={actions.resetGame}>
-            Reset Room
+          <button
+            type="button"
+            className="lobby-icon-btn"
+            onClick={handleCopyCode}
+            title={copied ? 'Copied' : 'Copy room code'}
+            aria-label={copied ? 'Copied' : 'Copy room code'}
+            style={{
+              background: copied ? '#1f3b78' : 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              color: 'white',
+              borderRadius: '8px',
+              padding: '8px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              transition: 'background-color 0.15s',
+            }}
+          >
+            {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
           </button>
         </div>
-      ) : (
-        // --- PLAYER CONTROLS ---
-        <div className="admin-panel" style={{textAlign:'left', marginBottom:'30px'}}>
-           <div className="input-group">
-            <label>Your Wishlist (Secret)</label>
-            <textarea 
-              rows="3"
-              style={{width: '100%', padding: '15px', borderRadius: '16px', border: '2px solid #e0e0e0', fontFamily: 'inherit', fontSize:'1rem'}}
-              placeholder={APP_TEXT.wishlistPlaceholder}
-              value={myWishlist}
-              onChange={(e) => setMyWishlist(e.target.value)}
-            />
-            <button 
-              className="btn-secondary" 
+
+        {/* Gift Budget Tile */}
+        <div style={{
+          background: '#eef3fb',
+          padding: '16px',
+          borderRadius: '14px',
+          border: '1px solid #dfe7f4',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '12px',
+          minWidth: 0,
+        }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontSize: '0.75rem',
+              color: '#4a5a78',
+              marginBottom: '4px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}>
+              <Tag size={13} strokeWidth={1.5} />
+              <span>{APP_TEXT.priceLabel}</span>
+            </div>
+            <div className="lobby-budget-value" style={{ fontSize: '1.15rem', fontWeight: 600, color: '#1f3b78' }}>
+              {priceRule || 'Open budget'}
+            </div>
+          </div>
+
+          {isHost && !editingBudget && (
+            <button
+              type="button"
+              className="lobby-icon-btn"
+              onClick={() => setEditingBudget(true)}
+              title="Edit budget"
+              aria-label="Edit budget"
               style={{
-                marginTop: '10px',
-                background: isSaved ? '#4CAF50' : 'white', 
-                color: isSaved ? 'white' : '#555',
-                borderColor: isSaved ? '#4CAF50' : '#ddd'
-              }} 
-              onClick={handleSaveWishlist}
+                background: 'white',
+                border: '1px solid #cbd7ea',
+                color: '#4a5a78',
+                borderRadius: '8px',
+                padding: '8px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
             >
-              {isSaved ? "Saved Successfully" : "Save Wishlist"}
+              <Pencil size={15} strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Inline Budget Editor (Host only, toggles open) */}
+      {isHost && editingBudget && (
+        <div style={{
+          background: '#f4f7fd',
+          padding: '16px',
+          borderRadius: '12px',
+          border: '1px solid #dfe7f4',
+          marginBottom: '24px',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#4a5a78' }}>
+              Set gift budget
+            </label>
+            <button
+              type="button"
+              onClick={() => setEditingBudget(false)}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#5f6d8a',
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              Cancel
             </button>
           </div>
-          <div style={{width: '100%', textAlign: 'center', color: '#4CAF50', fontWeight: 'bold', background:'#e8f5e9', padding:'10px', borderRadius:'10px'}}>
-            You are ready to play!
+          <div className="modern-input-group" style={{ marginTop: 0 }}>
+            <input
+              className="modern-input"
+              placeholder="e.g. 500 PHP"
+              value={newPrice}
+              onChange={(e) => setNewPrice(e.target.value)}
+              style={{ fontSize: '0.95rem', letterSpacing: 'normal', textTransform: 'none', textAlign: 'left', padding: '10px 14px' }}
+              autoFocus
+            />
+            <button
+              className="modern-btn"
+              style={{ minWidth: '80px', padding: '10px 18px', fontSize: '0.9rem' }}
+              onClick={handleSetPrice}
+            >
+              Save
+            </button>
           </div>
         </div>
       )}
 
-      {/* PLAYER LIST */}
-      <div className="player-list-container">
-        <h3 style={{textAlign:'center', color:'#ccc', textTransform:'uppercase', fontSize:'0.8rem', letterSpacing:'1px'}}>
-          Who is here ({players.length})
-        </h3>
-        <div className="player-chips">
-          {players.map(p => (
-            <span key={p.id} className="chip" style={{
-              background: p.id === myPlayer?.id ? '#e8f5e9' : '#f5f5f5',
-              border: p.id === myPlayer?.id ? '2px solid #4CAF50' : '1px solid #eee',
-              padding: '10px 20px',
-              borderRadius: '50px', 
-              fontWeight: 'bold',
-              color: '#333'
-            }}>
-              {p.name} {p.id === myPlayer?.id ? " (You)" : ""}
-            </span>
-          ))}
+      {/* 2. PARTICIPANTS STATUS BAR (full tree rendered on the right) */}
+      <div className="lobby-participant-status" style={{
+        background: '#fafbfe',
+        border: '1px solid #dfe7f4',
+        borderRadius: '12px',
+        padding: '12px 16px',
+        marginBottom: '20px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#13233f', fontWeight: 500, fontSize: '0.9rem' }}>
+          <Users size={16} strokeWidth={1.5} style={{ color: '#1f3b78' }} />
+          <span>Participants</span>
         </div>
+        <span className="lobby-player-count" style={{
+          fontSize: '0.8rem',
+          color: '#1f3b78',
+          background: '#eef3fb',
+          padding: '4px 10px',
+          borderRadius: '999px',
+          fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+        }}>
+          {players.length === 0 ? 'No players yet' : `${players.length} ${players.length === 1 ? 'player' : 'players'}`}
+        </span>
       </div>
-    </>
+
+      {isHost && !myPlayer && (
+        <div className="lobby-hosting-note">
+          <strong>You're hosting as an organizer</strong>
+          <span>Share the room code above so players can join. You don't need to play.</span>
+        </div>
+      )}
+
+      {/* 3. SECRET WISHLIST (if playing) */}
+      {myPlayer && (
+        <div style={{
+          background: '#f4f7fd',
+          border: '1px solid #dfe7f4',
+          borderRadius: '14px',
+          padding: '16px',
+          marginBottom: isHost ? '20px' : '0',
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '8px',
+          }}>
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.85rem',
+              fontWeight: 500,
+              color: '#13233f',
+            }}>
+              <Gift size={15} strokeWidth={1.5} style={{ color: '#C62828' }} />
+              <span>Your secret wishlist</span>
+            </label>
+            <span style={{ fontSize: '0.75rem', color: '#5f6d8a' }}>
+              Hidden until reveal
+            </span>
+          </div>
+
+          <div className="modern-input-group" style={{ marginTop: 0 }}>
+            <input
+              type="text"
+              className="modern-input"
+              placeholder={APP_TEXT.wishlistPlaceholder}
+              value={myWishlist}
+              onChange={(e) => setMyWishlist(e.target.value)}
+              style={{
+                fontSize: '0.95rem',
+                fontFamily: 'inherit',
+                fontWeight: 400,
+                letterSpacing: 'normal',
+                textTransform: 'none',
+                textAlign: 'left',
+                padding: '10px 14px',
+              }}
+            />
+            <button
+              type="button"
+              className="modern-btn"
+              onClick={handleSaveWishlist}
+              style={{
+                background: isSaved ? '#1f3b78' : '#13233f',
+                minWidth: '84px',
+                padding: '10px 16px',
+                fontSize: '0.9rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
+            >
+              {isSaved && <Check size={15} strokeWidth={1.5} />}
+              <span>{isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4. HOST ACTIONS FOOTER */}
+      {isHost ? (
+        <div className="lobby-host-actions" style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          paddingTop: '16px',
+          borderTop: '1px solid #dfe7f4',
+        }}>
+          <button
+            className="btn-primary"
+            onClick={actions.startGame}
+            disabled={players.length < 2}
+            style={{
+              flex: 1,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+            }}
+          >
+            <Play size={16} strokeWidth={1.5} />
+            <span>Start game</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={actions.resetGame}
+            title="Reset room"
+            style={{
+              width: 'auto',
+              padding: '14px 16px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <RotateCcw size={16} strokeWidth={1.5} />
+            <span>Reset</span>
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          marginTop: '16px',
+          textAlign: 'center',
+          color: '#1f3b78',
+          fontWeight: 500,
+          fontSize: '0.875rem',
+          background: '#eef3fb',
+          padding: '10px',
+          borderRadius: '10px',
+          border: '1px solid #dfe7f4',
+        }}>
+          Ready to play — waiting for host to start
+        </div>
+      )}
+      {isHost && players.length < 2 && (
+        <p className="lobby-start-hint">At least 2 players are needed to start.</p>
+      )}
+    </div>
   );
 }
 

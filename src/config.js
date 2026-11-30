@@ -1,18 +1,17 @@
 export const APP_TEXT = {
-  welcomeHost: "Welcome, Host!",
-  welcomeGuest: "Welcome, Guest!",
-  waitingSubtitle: "Wait for everyone to arrive!",
-  revealTitle: "REVEAL TIME!",
-  christmasTitle: "HAPPY GIFTING!",
-  turnMine: "IT'S YOUR TURN!",
-  secretTitle: "It's a Secret!",
-  secretBody: "Wait for the Host to reveal the results...",
-  secretFooter: "No peeking until everyone is ready!",
-  revealHeader: "YOU ARE GETTING A GIFT FOR...",
-  revealQuote: "Get ready to spread some holiday cheer!",
+  welcomeHost: "Host Lobby",
+  welcomeGuest: "Party Lobby",
+  waitingSubtitle: "Waiting for participants to join",
+  revealTitle: "Ready for reveal",
+  resultsTitle: "Gift Exchange Complete",
+  turnMine: "Your turn",
+  secretTitle: "Waiting for reveal",
+  secretBody: "Wait for the host to reveal the results",
+  secretFooter: "Thanks for joining the exchange!",
+  revealHeader: "Your gift goes to",
+  revealQuote: "Thanks for taking part in the exchange. Wishing you joy in the year ahead!",
 
-// NEW LABELS
-  priceLabel: "Theme & Budget:",
-  wishlistPlaceholder: "Type your wishlist here (e.g. Socks, Mug)...",
-  wishlistSaved: "Wishlist Saved!"
+  priceLabel: "Gift budget",
+  wishlistPlaceholder: "Socks, mug, or gift card",
+  wishlistSaved: "Wishlist saved"
 };

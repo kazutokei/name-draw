@@ -4,6 +4,15 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 
+// Images and SVG art shouldn't be draggable anywhere in the app.
+// CSS (-webkit-user-drag) covers Chrome/Safari; this covers Firefox too.
+document.addEventListener('dragstart', (e) => {
+  const t = e.target;
+  if (t instanceof Element && (t.tagName === 'IMG' || t.closest('svg'))) {
+    e.preventDefault();
+  }
+});
+
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>

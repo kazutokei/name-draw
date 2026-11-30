@@ -1,55 +1,55 @@
 import React, { useState } from 'react';
 import { supabase, generateRoomCode } from '../services/supabaseClient';
 import { showError, showToast } from '../services/alertService';
+import { AVATARS } from '../assets/christmasAvatars';
 
-function Home({ session, onJoinRoom }) {
+function Home({ guestProfile, onJoinRoom }) {
   const [joinCode, setJoinCode] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [loading, setLoading] = useState(false);
   const [joinAsPlayer, setJoinAsPlayer] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  const { id: guestId, name: displayName, avatarId } = guestProfile;
+  const avatarUrl = AVATARS.find(a => a.id === avatarId)?.url || '';
 
   // --- CREATE A NEW ROOM ---
   const handleCreateRoom = async () => {
-    // Replaced alert with Toast
-    if (joinAsPlayer && !displayName) return showToast("Please enter your name to play!", "warning");
-    
     setLoading(true);
     const newCode = generateRoomCode();
-    const userId = session.user.id;
 
-    // 1. Create Room
     const { data: room, error: roomError } = await supabase
       .from('rooms')
-      .insert([{ code: newCode, host_id: userId }])
+      .insert([{ code: newCode, host_id: guestId }])
       .select()
       .single();
 
     if (roomError) {
       setLoading(false);
-      return showError("Error Creating Room", roomError.message);
+      return showError('Error creating room', roomError.message);
     }
 
-    // 2. Add Host as Participant (If checked)
     if (joinAsPlayer) {
       const { error: partError } = await supabase
         .from('participants')
-        .insert([{ room_id: room.id, user_id: userId, name: displayName }]);
+        .insert([{
+          room_id: room.id,
+          guest_id: guestId,
+          name: displayName,
+          avatar_url: avatarUrl,
+        }]);
 
       if (partError) {
         setLoading(false);
-        return showError("Error Joining", partError.message);
+        return showError('Error joining room', partError.message);
       }
     }
 
     setLoading(false);
-    onJoinRoom(room.id); 
+    onJoinRoom(room.id);
   };
 
   // --- JOIN AN EXISTING ROOM ---
   const handleJoinRoom = async () => {
-    // Replaced alerts with Toasts
-    if (!displayName) return showToast("Please enter your name!", "warning");
-    if (!joinCode) return showToast("Enter a room code!", "warning");
+    if (!joinCode) return showToast('Enter a room code', 'warning');
     setLoading(true);
 
     // 1. Find Room
@@ -61,21 +61,30 @@ function Home({ session, onJoinRoom }) {
 
     if (findError || !room) {
       setLoading(false);
-      return showError("Room Not Found", "Check the code and try again.");
+      return showError('Room not found', 'Check the code and try again.');
     }
 
-    // 2. Add Player to Room
-    // Check if already joined first to avoid duplicates
-    const { data: existing } = await supabase.from('participants').select('*').eq('room_id', room.id).eq('user_id', session.user.id).single();
+    // 2. Add Player to Room (avoid duplicates)
+    const { data: existing } = await supabase
+      .from('participants')
+      .select('*')
+      .eq('room_id', room.id)
+      .eq('guest_id', guestId)
+      .single();
 
     if (!existing) {
       const { error: joinError } = await supabase
         .from('participants')
-        .insert([{ room_id: room.id, user_id: session.user.id, name: displayName }]);
+        .insert([{
+          room_id: room.id,
+          guest_id: guestId,
+          name: displayName,
+          avatar_url: avatarUrl,
+        }]);
 
       if (joinError) {
         setLoading(false);
-        return showError("Join Failed", joinError.message);
+        return showError('Join failed', joinError.message);
       }
     }
 
@@ -85,46 +94,108 @@ function Home({ session, onJoinRoom }) {
 
   return (
     <div className="auth-container">
-      <div className="auth-card" style={{maxWidth: '550px'}}>
-        <h1 className="hero-title">Welcome</h1>
-        <p className="hero-subtitle">What would you like to do?</p>
-        
-        <div className="input-group">
-          <label>Your Nickname</label>
-          <input placeholder="e.g. Kent" value={displayName} onChange={e => setDisplayName(e.target.value)} />
+      <div className="auth-card" style={{ maxWidth: '480px' }}>
+
+        {/* Profile summary */}
+        <div className="profile-summary" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', textAlign: 'left' }}>
+          <img
+            src={avatarUrl}
+            alt={displayName}
+            style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '50%',
+              border: '2px solid #1f3b78',
+              objectFit: 'cover',
+              flexShrink: 0,
+            }}
+          />
+          <div>
+            <h1 className="hero-title compact" style={{ margin: 0 }}>
+              Party Lobby
+            </h1>
+            <p className="hero-subtitle" style={{ margin: 0, fontSize: '0.9rem' }}>
+              Playing as {displayName}
+            </p>
+          </div>
         </div>
 
-        <hr style={{margin: '30px 0', borderTop: '1px solid #eee'}}/>
-
         {/* JOIN SECTION */}
-        <div style={{background: '#fcfcfc', padding: '30px', borderRadius: '20px', marginBottom: '20px', border: '1px solid #f0f0f0'}}>
-          <h3 style={{textAlign: 'center', marginBottom: '20px', color: '#34495e', fontSize: '1.2rem'}}>Enter a Room Code</h3>
-          
+        <div style={{
+          background: '#f4f7fd',
+          padding: '20px',
+          borderRadius: '16px',
+          border: '1px solid #dfe7f4',
+        }}>
+          <label style={{
+            display: 'block',
+            textAlign: 'center',
+            marginBottom: '12px',
+            color: '#4a5a78',
+            fontWeight: 500,
+            fontSize: '0.9rem',
+          }}>
+            Join with a room code
+          </label>
+
           <div className="modern-input-group">
-            <input 
+            <input
               className="modern-input"
-              placeholder="ENTER CODE" 
+              placeholder="ABC123"
               value={joinCode}
               onChange={e => setJoinCode(e.target.value)}
               maxLength={6}
+              aria-label="Room code"
+              style={{ textTransform: 'uppercase', letterSpacing: '4px', fontWeight: 600 }}
             />
-            <button className="modern-btn" onClick={handleJoinRoom} disabled={loading}>JOIN</button>
+            <button className="modern-btn" onClick={handleJoinRoom} disabled={loading}>
+              {loading ? 'Joining' : 'Join'}
+            </button>
           </div>
         </div>
 
-        <div style={{textAlign: 'center', color: '#ccc', fontWeight: 'bold', marginBottom: '20px', fontSize: '0.9rem'}}>- OR -</div>
+        <div style={{
+          textAlign: 'center',
+          color: '#5f6d8a',
+          fontWeight: 500,
+          margin: '20px 0',
+          fontSize: '0.85rem',
+        }}>
+          or
+        </div>
 
-        {/* CREATE SECTION */}
-        <div style={{border: '2px dashed #4CAF50', padding: '20px', borderRadius: '16px', background: '#f1f8e9'}}>
-          <h3 style={{color: '#2E7D32', marginTop:0, textAlign: 'center'}}>Create New Lobby</h3>
-          <div style={{display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px', justifyContent: 'center'}}>
-            <input type="checkbox" id="joinCheck" style={{width:'18px', height:'18px', accentColor: '#2E7D32'}} checked={joinAsPlayer} onChange={e => setJoinAsPlayer(e.target.checked)} />
-            <label htmlFor="joinCheck" style={{cursor:'pointer', color:'#555', fontWeight: '600', fontSize: '0.9rem'}}>I want to join as a player too</label>
+        {/* CREATE / HOST SECTION */}
+        <div style={{
+          border: '1.5px dashed #1f3b78',
+          padding: '20px',
+          borderRadius: '16px',
+          background: '#eef3fb',
+        }}>
+          <h3 style={{ color: '#13233f', marginTop: 0, marginBottom: '12px', textAlign: 'center', fontSize: '1.05rem' }}>
+            Host a new room
+          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
+            <input
+              type="checkbox"
+              id="joinCheck"
+              style={{ width: '16px', height: '16px', accentColor: '#1f3b78' }}
+              checked={joinAsPlayer}
+              onChange={e => setJoinAsPlayer(e.target.checked)}
+            />
+            <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a5a78', fontWeight: 500, fontSize: '0.9rem' }}>
+              I want to join as a player too
+            </label>
           </div>
-          <button className="btn-primary" style={{width:'100%', padding: '18px'}} onClick={handleCreateRoom} disabled={loading}>
-             Create & Host
+          <button
+            className="btn-primary"
+            style={{ width: '100%' }}
+            onClick={handleCreateRoom}
+            disabled={loading}
+          >
+            {loading ? 'Creating room' : 'Create & host'}
           </button>
         </div>
+
       </div>
     </div>
   );

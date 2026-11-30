@@ -2,28 +2,28 @@ import React from 'react';
 import { APP_TEXT } from '../config';
 
 function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
-  
-  // 1. MASTER LIST (Host Mode)
+  // 1. MASTER LIST (Host / Spectator Mode)
   if (showMasterList) {
     return (
-      <div style={{display:'flex', flexDirection:'column', gap:'15px'}}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {players.map((p) => {
           const giftNumber = p.picked_number;
-          const gifter = giftNumber ? players[giftNumber - 1] : null; 
+          const gifter = giftNumber ? players[giftNumber - 1] : null;
           return (
             <div key={p.id} style={{
-              background:'white', 
-              padding:'20px', 
-              borderRadius:'16px', 
-              textAlign:'left', 
-              border:'1px solid #eee',
-              boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
+              background: '#fafbfe',
+              padding: '16px 20px',
+              borderRadius: '12px',
+              textAlign: 'left',
+              border: '1px solid #dfe7f4',
             }}>
-              <div style={{fontWeight:'bold', fontSize:'1.1rem', color:'#2c3e50', marginBottom:'5px'}}>{p.name}</div>
-              
-              <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
-                <span style={{color:'#888', fontSize:'0.9rem'}}>Gets gift from:</span>
-                <span style={{fontWeight:'bold', color:'#D32F2F'}}>{gifter ? gifter.name : "..."}</span>
+              <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: '#13233f', marginBottom: '4px' }}>
+                {p.name}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                <span style={{ color: '#4a5a78', fontSize: '0.875rem' }}>Gets gift from</span>
+                <span className="result-name" style={{ fontWeight: 600, color: '#C62828', textAlign: 'right' }}>{gifter ? gifter.name : 'Pending'}</span>
               </div>
             </div>
           );
@@ -35,9 +35,9 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
   // 2. SECRET PHASE
   if (!isRevealed) {
     return (
-      <div style={{padding: '60px 0'}}>
-        <h1 style={{margin:0}}>It is a Secret!</h1>
-        <p style={{color:'#888'}}>Everyone has picked! Wait for the host to reveal.</p>
+      <div style={{ padding: '48px 0' }}>
+        <h2 style={{ margin: '0 0 8px 0', color: '#13233f' }}>{APP_TEXT.secretTitle}</h2>
+        <p style={{ color: '#4a5a78', margin: 0 }}>{APP_TEXT.secretBody}</p>
       </div>
     );
   }
@@ -46,43 +46,49 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
   const myGiftPerson = myPlayer?.picked_number ? players[myPlayer.picked_number - 1] : null;
 
   return (
-    <div style={{animation: 'popIn 0.5s ease'}}>
-       <h1 style={{color: '#999', fontSize: '1rem', textTransform:'uppercase', letterSpacing:'2px'}}>The Person You Picked</h1>
-       
-       <div style={{
-         background: 'white', 
-         border: '4px solid #D32F2F', 
-         borderRadius: '30px', 
-         padding: '40px 20px', 
-         margin: '30px 0',
-         boxShadow: '0 20px 40px rgba(211, 47, 47, 0.15)'
-       }}>
-          {myGiftPerson ? (
-            <>
-              <h1 style={{color: '#D32F2F', fontSize: '3.5rem', margin: '0', fontFamily:'Great Vibes, cursive'}}>
-                {myGiftPerson.name}
-              </h1>
-              
-              {myGiftPerson.wishlist && (
-                <div style={{marginTop: '30px'}}>
-                   <div style={{fontSize:'0.75rem', fontWeight:'bold', color:'#ccc', textTransform:'uppercase'}}>THEIR WISH</div>
-                   <div style={{
-                     background: '#FFF8E1', 
-                     padding: '20px', 
-                     borderRadius: '16px', 
-                     marginTop: '10px',
-                     fontStyle: 'italic',
-                     color: '#5d4037'
-                   }}>
-                     "{myGiftPerson.wishlist}"
-                   </div>
+    <div>
+      <p style={{ color: '#4a5a78', fontSize: '0.9rem', fontWeight: 500, margin: '0 0 16px 0' }}>
+        {APP_TEXT.revealHeader}
+      </p>
+
+      <div style={{
+        background: '#fafbfe',
+        border: '2px solid #C62828',
+        borderRadius: '16px',
+        padding: '32px 20px',
+        margin: '0 0 24px 0',
+      }}>
+        {myGiftPerson ? (
+          <>
+            <div className="result-recipient-display">
+              <h1 className="result-recipient-name">{myGiftPerson.name}</h1>
+            </div>
+
+            {myGiftPerson.wishlist && (
+              <div style={{ marginTop: '24px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 500, color: '#5f6d8a', marginBottom: '8px' }}>
+                  Their wish
                 </div>
-              )}
-            </>
-          ) : <p>You did not pick a number!</p>}
-       </div>
-       
-       <p style={{color: '#ccc', fontStyle:'italic'}}>{APP_TEXT.revealQuote || "Merry Christmas!"}</p>
+                <div className="result-wishlist" style={{
+                  background: '#eef3fb',
+                  padding: '16px',
+                  borderRadius: '10px',
+                  color: '#13233f',
+                  border: '1px solid #dfe7f4',
+                }}>
+                  {myGiftPerson.wishlist}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <p style={{ color: '#4a5a78', margin: 0 }}>No number selected</p>
+        )}
+      </div>
+
+      <p style={{ color: '#5f6d8a', fontSize: '0.875rem', margin: 0 }}>
+        {APP_TEXT.revealQuote}
+      </p>
     </div>
   );
 }
