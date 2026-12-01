@@ -12,7 +12,7 @@ A modern, real-time web application for hosting virtual Gift Exchanges (like Sec
 - **Interactive Gift Grid:** Players take turns picking gifts from a shared grid.
 - **Wishlist Support:** Players can secretly save wishlists to give their assigned person hints.
 - **Participant Tree:** Live avatars and participant status while the lobby fills up.
-- **Responsive & Accessible:** Optimized for mobile and desktop, with inclusive language.
+- **Responsive & Accessible:** Optimized for mobile and deskto.
 - **Row-Level Security (RLS):** Database policies allow guest access without exposing anything beyond the party data.
 
 ## Technology Stack
