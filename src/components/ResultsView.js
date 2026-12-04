@@ -1,7 +1,7 @@
 import React from 'react';
 import { APP_TEXT } from '../config';
 
-function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
+function ResultsView({ players, myPlayer, isHost = false, showMasterList, isRevealed }) {
   // 1. MASTER LIST (Host / Spectator Mode)
   if (showMasterList) {
     return (
@@ -35,9 +35,15 @@ function ResultsView({ players, myPlayer, showMasterList, isRevealed }) {
   // 2. SECRET PHASE
   if (!isRevealed) {
     return (
-      <div style={{ padding: '48px 0' }}>
-        <h2 style={{ margin: '0 0 8px 0', color: '#13233f' }}>{APP_TEXT.secretTitle}</h2>
-        <p style={{ color: '#4a5a78', margin: 0 }}>{APP_TEXT.secretBody}</p>
+      <div style={{ padding: '40px 0' }}>
+        <h2 style={{ margin: '0 0 8px 0', color: '#13233f' }}>
+          {isHost ? 'All picks are in' : APP_TEXT.secretTitle}
+        </h2>
+        <p style={{ color: '#4a5a78', margin: 0 }}>
+          {isHost
+            ? "Use the host controls above to reveal everyone's match when you're ready."
+            : APP_TEXT.secretBody}
+        </p>
       </div>
     );
   }

@@ -441,6 +441,32 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   transform: none;
 }
 
+.btn-primary.btn-navy {
+  background: var(--night-700);
+  box-shadow: 0 6px 16px rgba(31, 59, 120, 0.28);
+}
+.btn-primary.btn-navy:hover { background: var(--night-800); }
+
+@keyframes legalContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.legal-content-enter {
+  animation: legalContentIn 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-content-enter { animation: none; }
+  .legal-segmented-thumb { transition: none !important; }
+}
+
 .btn-secondary {
   background: white;
   border: 1.5px solid var(--frost-300);
@@ -482,8 +508,8 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 .gift-box-btn {
   position: relative;
   background: var(--red);
-  color: white;
-  border: none;
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
   aspect-ratio: 1;
   border-radius: 14px;
   font-family: inherit;
@@ -499,39 +525,35 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   box-shadow: 0 4px 10px rgba(5, 12, 35, 0.18);
   transition: background-color 0.15s, transform 0.1s;
 }
-/* gold ribbon cross */
-.gift-box-btn::before,
-.gift-box-btn::after {
-  content: '';
-  position: absolute;
-  background: rgba(244, 192, 90, 0.55);
-  pointer-events: none;
-}
-.gift-box-btn::before { left: 50%; top: 0; bottom: 0; width: 6px; transform: translateX(-50%); }
-.gift-box-btn::after  { top: 50%; left: 0; right: 0; height: 6px; transform: translateY(-50%); }
 .gift-box-btn > * { position: relative; z-index: 1; }
-.gift-box-btn span { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gift-box-btn span { max-width: 100%; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.gift-box-btn:active { transform: scale(0.97); }
-.gift-box-btn:hover  { background: var(--red-dark); }
+.gift-box-btn:not(:disabled):active { transform: scale(0.97); }
+.gift-box-btn:not(:disabled):hover  { background: var(--red-dark); }
+.gift-box-btn:disabled { cursor: default; }
 
 .gift-box-btn.taken {
   background: var(--night-700);
+  color: #ffffff;
   cursor: not-allowed;
   box-shadow: none;
 }
-.gift-box-btn.taken::before, .gift-box-btn.taken::after { background: rgba(255, 255, 255, 0.12); }
-.gift-box-btn.taken span { color: white; }
-.gift-box-btn.mine { background: var(--gold); color: var(--gold-ink); }
-.gift-box-btn.mine span { color: var(--gold-ink); }
-.gift-box-btn.mine::before, .gift-box-btn.mine::after { background: rgba(198, 40, 40, 0.45); }
+.gift-box-btn.taken span { color: #ffffff; }
+
+.gift-box-btn.mine {
+  background: #166534;
+  color: #ffffff;
+  border-color: #14532d;
+}
+.gift-box-btn.mine span { color: #ffffff; }
+
 .gift-box-btn.disabled-own {
-  background: white;
-  color: var(--ink-3);
+  background: #ffffff;
+  color: var(--ink-2);
   border: 1.5px dashed var(--frost-300);
   box-shadow: none;
+  cursor: not-allowed;
 }
-.gift-box-btn.disabled-own::before, .gift-box-btn.disabled-own::after { display: none; }
 
 /* ------------------------------------------------------------
    CHIPS

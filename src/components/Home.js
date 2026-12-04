@@ -6,14 +6,14 @@ import { AVATARS } from '../assets/christmasAvatars';
 function Home({ guestProfile, onJoinRoom }) {
   const [joinCode, setJoinCode] = useState('');
   const [joinAsPlayer, setJoinAsPlayer] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null); // null | 'create' | 'join'
 
   const { id: guestId, name: displayName, avatarId } = guestProfile;
   const avatarUrl = AVATARS.find(a => a.id === avatarId)?.url || '';
 
   // --- CREATE A NEW ROOM ---
   const handleCreateRoom = async () => {
-    setLoading(true);
+    setPendingAction('create');
     const newCode = generateRoomCode();
 
     const { data: room, error: roomError } = await supabase
@@ -23,7 +23,7 @@ function Home({ guestProfile, onJoinRoom }) {
       .single();
 
     if (roomError) {
-      setLoading(false);
+      setPendingAction(null);
       return showError('Error creating room', roomError.message);
     }
 
@@ -38,19 +38,19 @@ function Home({ guestProfile, onJoinRoom }) {
         }]);
 
       if (partError) {
-        setLoading(false);
+        setPendingAction(null);
         return showError('Error joining room', partError.message);
       }
     }
 
-    setLoading(false);
+    setPendingAction(null);
     onJoinRoom(room.id);
   };
 
   // --- JOIN AN EXISTING ROOM ---
   const handleJoinRoom = async () => {
     if (!joinCode) return showToast('Enter a room code', 'warning');
-    setLoading(true);
+    setPendingAction('join');
 
     // 1. Find Room
     const { data: room, error: findError } = await supabase
@@ -60,7 +60,7 @@ function Home({ guestProfile, onJoinRoom }) {
       .single();
 
     if (findError || !room) {
-      setLoading(false);
+      setPendingAction(null);
       return showError('Room not found', 'Check the code and try again.');
     }
 
@@ -83,12 +83,12 @@ function Home({ guestProfile, onJoinRoom }) {
         }]);
 
       if (joinError) {
-        setLoading(false);
+        setPendingAction(null);
         return showError('Join failed', joinError.message);
       }
     }
 
-    setLoading(false);
+    setPendingAction(null);
     onJoinRoom(room.id);
   };
 
@@ -148,8 +148,8 @@ function Home({ guestProfile, onJoinRoom }) {
               aria-label="Room code"
               style={{ textTransform: 'uppercase', letterSpacing: '4px', fontWeight: 600 }}
             />
-            <button className="modern-btn" onClick={handleJoinRoom} disabled={loading}>
-              {loading ? 'Joining' : 'Join'}
+            <button className="modern-btn" onClick={handleJoinRoom} disabled={pendingAction !== null}>
+              {pendingAction === 'join' ? 'Joining...' : 'Join'}
             </button>
           </div>
         </div>
@@ -190,9 +190,9 @@ function Home({ guestProfile, onJoinRoom }) {
             className="btn-primary"
             style={{ width: '100%' }}
             onClick={handleCreateRoom}
-            disabled={loading}
+            disabled={pendingAction !== null}
           >
-            {loading ? 'Creating room' : 'Create & host'}
+            {pendingAction === 'create' ? 'Creating room...' : 'Create & host'}
           </button>
         </div>
 

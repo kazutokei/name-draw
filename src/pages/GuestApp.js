@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Pencil, ChevronDown, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Pencil, ChevronDown, RotateCcw, ShieldCheck, FileText } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { showToast, showConfirm } from '../services/alertService';
 import { getGuestProfile, clearGuestProfile, getProfileDaysLeft } from '../services/guestProfile';
@@ -130,6 +131,13 @@ function GuestApp() {
       await supabase.from('rooms').update({ price_rule: val }).eq('id', roomId);
       showToast('Budget updated', 'success');
     },
+    toggleHostMaster: async (val) => {
+      const { error } = await supabase.from('rooms').update({ host_can_view_master: val }).eq('id', roomId);
+      if (error) {
+        return showToast('Run the Supabase migration to enable this option', 'warning');
+      }
+      showToast(val ? 'Master list enabled for host' : 'Master list hidden from host', 'info');
+    },
     saveWishlist: async (val) => {
       await supabase.from('participants').update({ wishlist: val }).eq('id', myParticipant.id);
     },
@@ -247,6 +255,30 @@ function GuestApp() {
                     <RotateCcw size={16} strokeWidth={1.5} />
                     <span>Switch guest</span>
                   </button>
+
+                  <div style={{ height: '1px', background: '#dfe7f4', margin: '4px 0' }} />
+
+                  <Link
+                    to="/privacy"
+                    role="menuitem"
+                    className="profile-menu-item"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <ShieldCheck size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
+                    <span>Privacy Policy</span>
+                  </Link>
+
+                  <Link
+                    to="/terms"
+                    role="menuitem"
+                    className="profile-menu-item"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <FileText size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
+                    <span>Terms of Use</span>
+                  </Link>
                 </div>
               )}
             </div>
@@ -288,6 +320,7 @@ function GuestApp() {
                   players={participants}
                   myPlayer={myParticipant}
                   isHost={isHost}
+                  hostCanViewMaster={!!roomData.host_can_view_master}
                   actions={actions}
                   priceRule={roomData.price_rule}
                 />
@@ -296,6 +329,7 @@ function GuestApp() {
                   players={participants}
                   myPlayer={myParticipant}
                   isHost={isHost}
+                  hostCanViewMaster={!!roomData.host_can_view_master}
                   isGameOver={isGameOver}
                   isRevealed={roomData.reveal_phase}
                   activePlayer={activePlayer}

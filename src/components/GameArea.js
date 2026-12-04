@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
-import AdminControls from './AdminControls';
+import HostControls from './HostControls';
 import GiftGrid from './GiftGrid';
 import ResultsView from './ResultsView';
 
-function GameArea({ players, myPlayer, isHost, isAdmin = false, isGameOver, isRevealed, activePlayer, isMyTurn, myBroughtGift, actions }) {
+function GameArea({ players, myPlayer, isHost, hostCanViewMaster = false, isGameOver, isRevealed, activePlayer, isMyTurn, myBroughtGift, actions }) {
   const showResults = isGameOver || isRevealed;
   const [showMasterList, setShowMasterList] = useState(false);
 
@@ -30,11 +31,31 @@ function GameArea({ players, myPlayer, isHost, isAdmin = false, isGameOver, isRe
         ) : null}
       </div>
 
+      {!isHost && hostCanViewMaster && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          background: '#eef3fb',
+          border: '1px solid #cbd7ea',
+          borderRadius: '10px',
+          padding: '8px 12px',
+          marginBottom: '16px',
+          color: '#1f3b78',
+          fontSize: '0.8rem',
+          fontWeight: 500,
+        }}>
+          <Eye size={15} strokeWidth={1.75} style={{ flexShrink: 0 }} />
+          <span>The host turned on master list access and can see who got whose gift once all picks are in.</span>
+        </div>
+      )}
+
       {isHost && (
-        <AdminControls
+        <HostControls
           isRevealed={isRevealed}
           actions={actions}
-          canViewMasterList={isAdmin && showResults}
+          canViewMasterList={hostCanViewMaster && showResults && !!myPlayer}
           showMasterList={showMasterList}
           onToggleMasterList={() => setShowMasterList(!showMasterList)}
           hasSecretResult={!!myPlayer}
@@ -45,7 +66,8 @@ function GameArea({ players, myPlayer, isHost, isAdmin = false, isGameOver, isRe
         <ResultsView
           players={players}
           myPlayer={myPlayer}
-          showMasterList={isHost ? showMasterList : (!myPlayer)}
+          isHost={isHost}
+          showMasterList={!myPlayer ? true : (isHost && hostCanViewMaster ? showMasterList : false)}
           isRevealed={isRevealed}
         />
       ) : (
