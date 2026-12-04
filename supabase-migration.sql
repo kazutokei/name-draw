@@ -25,6 +25,9 @@ ALTER TABLE participants ALTER COLUMN guest_id SET NOT NULL;
 -- 6. Add an index for fast lookups
 CREATE INDEX IF NOT EXISTS idx_participants_guest_id ON participants(guest_id);
 
+-- 7. Transparent host master-list setting on rooms
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS host_can_view_master BOOLEAN DEFAULT FALSE;
+
 -- ============================================================
 -- Row Level Security (RLS) — safe & re-runnable
 -- ============================================================

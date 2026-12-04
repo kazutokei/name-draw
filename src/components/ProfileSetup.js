@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { saveGuestProfile, updateGuestProfile } from '../services/guestProfile';
 import { AVATARS } from '../assets/christmasAvatars';
 
@@ -110,7 +111,7 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
             <input
               id="guest-name"
               type="text"
-              placeholder="Kent"
+              placeholder="Enter your name"
               value={name}
               onChange={e => { setName(e.target.value); setError(''); }}
               maxLength={30}
@@ -138,6 +139,23 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
               {existingProfile ? 'Save changes' : 'Continue'}
             </button>
           </div>
+
+          <p style={{
+            margin: '14px 0 0 0',
+            textAlign: 'center',
+            fontSize: '0.78rem',
+            color: '#5f6d8a',
+            lineHeight: 1.5,
+          }}>
+            By continuing, you agree to our{' '}
+            <Link to="/terms" style={{ color: '#1f3b78', fontWeight: 500 }}>
+              Terms of Use
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" style={{ color: '#1f3b78', fontWeight: 500 }}>
+              Privacy Policy
+            </Link>.
+          </p>
 
         </form>
       </div>

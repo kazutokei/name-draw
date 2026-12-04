@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift } from 'lucide-react';
+import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
 import { showToast } from '../services/alertService';
 
-function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
+function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false, actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
   const [editingBudget, setEditingBudget] = useState(false);
   const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
@@ -224,6 +224,27 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
         </span>
       </div>
 
+      {hostCanViewMaster && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '10px',
+          background: '#eef3fb',
+          border: '1px solid #cbd7ea',
+          borderRadius: '12px',
+          padding: '10px 14px',
+          marginBottom: '20px',
+          color: '#1f3b78',
+          fontSize: '0.84rem',
+          lineHeight: 1.45,
+        }}>
+          <Eye size={16} strokeWidth={1.75} style={{ flexShrink: 0, marginTop: '2px' }} />
+          <span>
+            <strong>Heads up:</strong> The host turned on master list access and will be able to see who got whose gift once all picks are in.
+          </span>
+        </div>
+      )}
+
       {isHost && !myPlayer && (
         <div className="lobby-hosting-note">
           <strong>You're hosting as an organizer</strong>
@@ -303,13 +324,65 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
 
       {/* 4. HOST ACTIONS FOOTER */}
       {isHost ? (
-        <div className="lobby-host-actions" style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
+        <div style={{
           paddingTop: '16px',
           borderTop: '1px solid #dfe7f4',
         }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
+            marginBottom: '10px',
+            flexWrap: 'wrap',
+          }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#13233f' }}>
+              Host controls
+            </span>
+            <span style={{
+              fontSize: '0.75rem',
+              fontWeight: 500,
+              color: '#1f3b78',
+              background: '#eef3fb',
+              border: '1px solid #cbd7ea',
+              borderRadius: '999px',
+              padding: '2px 10px',
+            }}>
+              Only you can start or reset
+            </span>
+          </div>
+
+          {myPlayer && (
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              marginBottom: '12px',
+              cursor: 'pointer',
+              fontSize: '0.85rem',
+              color: '#4a5a78',
+              background: '#f7faff',
+              border: '1px solid #dfe7f4',
+              borderRadius: '10px',
+              padding: '10px 12px',
+            }}>
+              <input
+                type="checkbox"
+                checked={hostCanViewMaster}
+                onChange={(e) => actions.toggleHostMaster(e.target.checked)}
+                style={{ width: '16px', height: '16px', accentColor: '#1f3b78', flexShrink: 0 }}
+              />
+              <span>
+                Allow me to view master list <span style={{ color: '#5f6d8a' }}>(shown to all players)</span>
+              </span>
+            </label>
+          )}
+
+          <div className="lobby-host-actions" style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+          }}>
           <button
             className="btn-primary"
             onClick={actions.startGame}
@@ -342,6 +415,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, actions, priceRule }) {
             <RotateCcw size={16} strokeWidth={1.5} />
             <span>Reset</span>
           </button>
+          </div>
         </div>
       ) : (
         <div style={{
