@@ -3,10 +3,10 @@ import Swal from 'sweetalert2';
 
 // YOUR BRAND COLORS
 const COLORS = {
-  primary: '#1f3b78', // Night blue
-  danger: '#D32F2F',  // Christmas Red
+  primary: 'var(--night-700)', // Night blue
+  danger: 'var(--red)',  // Theme action colour
   warning: '#FF9800', // Orange
-  text: '#13233f'     // Night ink
+  text: 'var(--ink)'     // Night ink
 };
 
 // 1. Success Message

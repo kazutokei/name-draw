@@ -4,13 +4,16 @@ import { Pencil, ChevronDown, RotateCcw, ShieldCheck, FileText } from 'lucide-re
 import { supabase } from '../services/supabaseClient';
 import { showToast, showConfirm } from '../services/alertService';
 import { getGuestProfile, clearGuestProfile, getProfileDaysLeft } from '../services/guestProfile';
-import { AVATARS } from '../assets/christmasAvatars';
+import { AVATARS } from '../assets/avatars';
 import ProfileSetup from '../components/ProfileSetup';
 import Home from '../components/Home';
 import Lobby from '../components/Lobby';
 import GameArea from '../components/GameArea';
 import ParticipantTree from '../components/ParticipantTree';
-import WinterScene from '../components/WinterScene';
+import ParticipantBoard from '../components/ParticipantBoard';
+import ThemeScene from '../components/ThemeScene';
+import ThemeHero from '../components/ThemeHero';
+import { DEFAULT_OCCASION, getOccasion, applyTheme } from '../themes';
 import Logo from '../components/Logo';
 
 function GuestApp() {
@@ -18,11 +21,11 @@ function GuestApp() {
   const [profileChecked, setProfileChecked] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [previewOccasion, setPreviewOccasion] = useState(DEFAULT_OCCASION);
 
   const [roomId, setRoomId]           = useState(null);
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
-  const [myParticipant, setMyParticipant] = useState(null);
 
   const menuRef = useRef(null);
 
@@ -50,16 +53,39 @@ function GuestApp() {
 
     fetchRoomData();
 
-    const participantChannel = supabase
-      .channel(`participants_${roomId}`)
+    const applyParticipantEvent = (payload) => {
+      setParticipants((prev) => {
+        if (payload.eventType === 'INSERT') {
+          const row = payload.new;
+          if (!row || prev.some((p) => p.id === row.id)) return prev;
+          return [...prev, row].sort((a, b) =>
+            String(a.joined_at || '').localeCompare(String(b.joined_at || ''))
+          );
+        }
+        if (payload.eventType === 'UPDATE') {
+          const row = payload.new;
+          if (!row) return prev;
+          const exists = prev.some((p) => p.id === row.id);
+          return exists
+            ? prev.map((p) => (p.id === row.id ? row : p))
+            : [...prev, row].sort((a, b) =>
+                String(a.joined_at || '').localeCompare(String(b.joined_at || ''))
+              );
+        }
+        if (payload.eventType === 'DELETE') {
+          const oldId = payload.old?.id;
+          return oldId ? prev.filter((p) => p.id !== oldId) : prev;
+        }
+        return prev;
+      });
+    };
+
+    const channel = supabase
+      .channel(`room_${roomId}`)
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'participants',
         filter: `room_id=eq.${roomId}`,
-      }, () => fetchParticipants())
-      .subscribe();
-
-    const roomChannel = supabase
-      .channel(`room_state_${roomId}`)
+      }, applyParticipantEvent)
       .on('postgres_changes', {
         event: 'UPDATE', schema: 'public', table: 'rooms',
         filter: `id=eq.${roomId}`,
@@ -67,8 +93,7 @@ function GuestApp() {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(participantChannel);
-      supabase.removeChannel(roomChannel);
+      supabase.removeChannel(channel);
     };
     // eslint-disable-next-line
   }, [roomId, guestProfile]);
@@ -86,16 +111,15 @@ function GuestApp() {
       .order('joined_at', { ascending: true });
     if (p) {
       setParticipants(p);
-      const me = p.find(user => user.guest_id === guestProfile.id);
-      setMyParticipant(me);
     }
   };
+
+  const myParticipant = participants.find(user => user.guest_id === guestProfile?.id) || null;
 
   const handleLeaveRoom = () => {
     setRoomId(null);
     setRoomData(null);
     setParticipants([]);
-    setMyParticipant(null);
   };
 
   const handleProfileComplete = async (profile) => {
@@ -145,7 +169,17 @@ function GuestApp() {
       const active = participants.find(p => p.picked_number === null);
       if (active?.id !== myParticipant?.id) return showToast('Wait your turn', 'warning');
       if (participants.some(p => p.picked_number === num)) return showToast('That number is already taken', 'error');
-      await supabase.from('participants').update({ picked_number: num }).eq('id', myParticipant.id);
+      const { error } = await supabase
+        .from('participants')
+        .update({ picked_number: num })
+        .eq('id', myParticipant.id);
+      if (error) {
+        if (error.code === '23505') {
+          fetchParticipants();
+          return showToast('That number was just taken', 'error');
+        }
+        return showToast('Could not save your pick. Try again.', 'error');
+      }
       showToast(`Picked #${num}`, 'success');
     },
     revealAll: async () => {
@@ -183,20 +217,37 @@ function GuestApp() {
     : '';
   const daysLeft = guestProfile ? getProfileDaysLeft() : 0;
 
+  // --- THEME ---
+  // Inside a room the room's occasion decides the look for everyone; before
+  // that, the host sees a live preview of whatever occasion they are picking.
+  const activeOccasionId = roomId && roomData
+    ? (roomData.occasion || DEFAULT_OCCASION)
+    : previewOccasion;
+  const occasion = getOccasion(activeOccasionId);
+  const occasionName = roomData?.occasion_name || '';
+
+  useEffect(() => {
+    applyTheme(activeOccasionId);
+  }, [activeOccasionId]);
+
   // --- RENDER ---
   if (!profileChecked) return null;
 
+  const heroPicture = occasion.theme === 'christmas'
+    ? <img src="/cat-gift.png" alt="" className="hero-image" />
+    : <ThemeHero occasion={occasion.id} />;
+
   const heroArt = (
     <div className="image-section">
-      <p className="scene-greeting">Happy Holidays</p>
-      <p className="scene-greeting-sub">Swap gifts, share the cheer</p>
-      <img src="/cat-gift.png" alt="" className="hero-image" />
+      <p className="scene-greeting">{occasion.greeting}</p>
+      <p className="scene-greeting-sub">{occasion.tagline}</p>
+      {heroPicture}
     </div>
   );
 
   return (
     <div className="App">
-      <WinterScene />
+      <ThemeScene theme={occasion.theme} />
       <nav className="navbar">
         <Logo />
         <div className="navbar-actions">
@@ -222,12 +273,12 @@ function GuestApp() {
                       height: '28px',
                       borderRadius: '50%',
                       objectFit: 'cover',
-                      border: '1.5px solid #1f3b78',
+                      border: '1.5px solid var(--night-700)',
                     }}
                   />
                 )}
                 <span className="guest-profile-name">{guestProfile.name}</span>
-                <ChevronDown size={16} strokeWidth={1.5} style={{ color: '#4a5a78', flexShrink: 0 }} />
+                <ChevronDown size={16} strokeWidth={1.5} style={{ color: 'var(--ink-2)', flexShrink: 0 }} />
               </button>
 
               {menuOpen && (
@@ -242,7 +293,7 @@ function GuestApp() {
                     className="profile-menu-item"
                     onClick={() => { setMenuOpen(false); setEditingProfile(true); }}
                   >
-                    <Pencil size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
+                    <Pencil size={16} strokeWidth={1.5} style={{ color: 'var(--ink-2)' }} />
                     <span>Edit profile</span>
                   </button>
 
@@ -256,7 +307,7 @@ function GuestApp() {
                     <span>Switch guest</span>
                   </button>
 
-                  <div style={{ height: '1px', background: '#dfe7f4', margin: '4px 0' }} />
+                  <div style={{ height: '1px', background: 'var(--frost-200)', margin: '4px 0' }} />
 
                   <Link
                     to="/privacy"
@@ -265,7 +316,7 @@ function GuestApp() {
                     onClick={() => setMenuOpen(false)}
                     style={{ textDecoration: 'none' }}
                   >
-                    <ShieldCheck size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
+                    <ShieldCheck size={16} strokeWidth={1.5} style={{ color: 'var(--ink-2)' }} />
                     <span>Privacy Policy</span>
                   </Link>
 
@@ -276,7 +327,7 @@ function GuestApp() {
                     onClick={() => setMenuOpen(false)}
                     style={{ textDecoration: 'none' }}
                   >
-                    <FileText size={16} strokeWidth={1.5} style={{ color: '#4a5a78' }} />
+                    <FileText size={16} strokeWidth={1.5} style={{ color: 'var(--ink-2)' }} />
                     <span>Terms of Use</span>
                   </Link>
                 </div>
@@ -303,7 +354,12 @@ function GuestApp() {
           /* 2. Profile exists, no room → show Home (room entry) */
           <>
             <div className="text-section">
-              <Home guestProfile={guestProfile} onJoinRoom={setRoomId} />
+              <Home
+                guestProfile={guestProfile}
+                onJoinRoom={setRoomId}
+                occasion={previewOccasion}
+                onOccasionChange={setPreviewOccasion}
+              />
             </div>
             {heroArt}
           </>
@@ -317,6 +373,8 @@ function GuestApp() {
               {!roomData.is_started ? (
                 <Lobby
                   roomCode={roomData.code}
+                  occasionName={occasionName}
+                  occasionLabel={occasion.label}
                   players={participants}
                   myPlayer={myParticipant}
                   isHost={isHost}
@@ -342,9 +400,11 @@ function GuestApp() {
             {!roomData.reveal_phase && (
               <div className="image-section">
                 {!roomData.is_started ? (
-                  <ParticipantTree players={participants} myPlayer={myParticipant} />
+                  occasion.theme === 'christmas'
+                    ? <ParticipantTree players={participants} myPlayer={myParticipant} />
+                    : <ParticipantBoard players={participants} myPlayer={myParticipant} />
                 ) : (
-                  <img src="/cat-gift.png" alt="" className="hero-image" />
+                  heroPicture
                 )}
               </div>
             )}

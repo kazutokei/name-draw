@@ -11,19 +11,19 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
           const gifter = giftNumber ? players[giftNumber - 1] : null;
           return (
             <div key={p.id} style={{
-              background: '#fafbfe',
+              background: 'var(--frost-50)',
               padding: '16px 20px',
               borderRadius: '12px',
               textAlign: 'left',
-              border: '1px solid #dfe7f4',
+              border: '1px solid var(--frost-200)',
             }}>
-              <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: '#13233f', marginBottom: '4px' }}>
+              <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--ink)', marginBottom: '4px' }}>
                 {p.name}
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-                <span style={{ color: '#4a5a78', fontSize: '0.875rem' }}>Gets gift from</span>
-                <span className="result-name" style={{ fontWeight: 600, color: '#C62828', textAlign: 'right' }}>{gifter ? gifter.name : 'Pending'}</span>
+                <span style={{ color: 'var(--ink-2)', fontSize: '0.875rem' }}>Gets gift from</span>
+                <span className="result-name" style={{ fontWeight: 600, color: 'var(--red)', textAlign: 'right' }}>{gifter ? gifter.name : 'Pending'}</span>
               </div>
             </div>
           );
@@ -36,10 +36,10 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
   if (!isRevealed) {
     return (
       <div style={{ padding: '40px 0' }}>
-        <h2 style={{ margin: '0 0 8px 0', color: '#13233f' }}>
+        <h2 style={{ margin: '0 0 8px 0', color: 'var(--ink)' }}>
           {isHost ? 'All picks are in' : APP_TEXT.secretTitle}
         </h2>
-        <p style={{ color: '#4a5a78', margin: 0 }}>
+        <p style={{ color: 'var(--ink-2)', margin: 0 }}>
           {isHost
             ? "Use the host controls above to reveal everyone's match when you're ready."
             : APP_TEXT.secretBody}
@@ -53,13 +53,13 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
 
   return (
     <div>
-      <p style={{ color: '#4a5a78', fontSize: '0.9rem', fontWeight: 500, margin: '0 0 16px 0' }}>
+      <p style={{ color: 'var(--ink-2)', fontSize: '0.9rem', fontWeight: 500, margin: '0 0 16px 0' }}>
         {APP_TEXT.revealHeader}
       </p>
 
       <div style={{
-        background: '#fafbfe',
-        border: '2px solid #C62828',
+        background: 'var(--frost-50)',
+        border: '2px solid var(--red)',
         borderRadius: '16px',
         padding: '32px 20px',
         margin: '0 0 24px 0',
@@ -72,15 +72,15 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
 
             {myGiftPerson.wishlist && (
               <div style={{ marginTop: '24px' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 500, color: '#5f6d8a', marginBottom: '8px' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--ink-3)', marginBottom: '8px' }}>
                   Their wish
                 </div>
                 <div className="result-wishlist" style={{
-                  background: '#eef3fb',
+                  background: 'var(--frost-100)',
                   padding: '16px',
                   borderRadius: '10px',
-                  color: '#13233f',
-                  border: '1px solid #dfe7f4',
+                  color: 'var(--ink)',
+                  border: '1px solid var(--frost-200)',
                 }}>
                   {myGiftPerson.wishlist}
                 </div>
@@ -88,11 +88,11 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
             )}
           </>
         ) : (
-          <p style={{ color: '#4a5a78', margin: 0 }}>No number selected</p>
+          <p style={{ color: 'var(--ink-2)', margin: 0 }}>No number selected</p>
         )}
       </div>
 
-      <p style={{ color: '#5f6d8a', fontSize: '0.875rem', margin: 0 }}>
+      <p style={{ color: 'var(--ink-3)', fontSize: '0.875rem', margin: 0 }}>
         {APP_TEXT.revealQuote}
       </p>
     </div>

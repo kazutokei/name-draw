@@ -1,15 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, FileText } from 'lucide-react';
-import WinterScene from '../components/WinterScene';
+import ThemeScene from '../components/ThemeScene';
 import Logo from '../components/Logo';
+import { DEFAULT_OCCASION, applyTheme } from '../themes';
 
 function LegalPage({ initialTab = 'privacy' }) {
   const isTerms = initialTab === 'terms';
 
+  useEffect(() => {
+    applyTheme(DEFAULT_OCCASION);
+  }, []);
+
   return (
     <div className="App">
-      <WinterScene />
+      <ThemeScene theme="general" />
 
       <nav className="navbar">
         <Link to="/" style={{ textDecoration: 'none' }}>
@@ -40,10 +45,10 @@ function LegalPage({ initialTab = 'privacy' }) {
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
             marginBottom: '24px',
-            background: '#eef3fb',
+            background: 'var(--frost-100)',
             padding: '6px',
             borderRadius: '999px',
-            border: '1px solid #dfe7f4',
+            border: '1px solid var(--frost-200)',
           }}>
             <div
               aria-hidden="true"
@@ -55,7 +60,7 @@ function LegalPage({ initialTab = 'privacy' }) {
                 left: '6px',
                 width: 'calc(50% - 6px)',
                 borderRadius: '999px',
-                background: '#1f3b78',
+                background: 'var(--night-700)',
                 boxShadow: '0 4px 12px rgba(31, 59, 120, 0.24)',
                 transform: isTerms ? 'translateX(100%)' : 'translateX(0%)',
                 transition: 'transform 0.36s cubic-bezier(0.32, 0.72, 0, 1)',
@@ -78,7 +83,7 @@ function LegalPage({ initialTab = 'privacy' }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                color: !isTerms ? '#ffffff' : '#4a5a78',
+                color: !isTerms ? '#ffffff' : 'var(--ink-2)',
                 transition: 'color 0.24s ease',
               }}
             >
@@ -101,7 +106,7 @@ function LegalPage({ initialTab = 'privacy' }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                color: isTerms ? '#ffffff' : '#4a5a78',
+                color: isTerms ? '#ffffff' : 'var(--ink-2)',
                 transition: 'color 0.24s ease',
               }}
             >
@@ -117,22 +122,22 @@ function LegalPage({ initialTab = 'privacy' }) {
               <h1 className="hero-title compact" style={{ marginBottom: '6px' }}>
                 Privacy Policy
               </h1>
-              <p style={{ color: '#5f6d8a', fontSize: '0.85rem', margin: '0 0 24px 0' }}>
+              <p style={{ color: 'var(--ink-3)', fontSize: '0.85rem', margin: '0 0 24px 0' }}>
                 Simple, transparent details about the info you share here.
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', color: '#4a5a78', fontSize: '0.95rem', lineHeight: 1.6 }}>
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', color: 'var(--ink-2)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     1. What we collect
                   </h2>
                   <p style={{ margin: 0 }}>
-                    To run the gift exchange, we only ask for a <strong>display name</strong>, your chosen <strong>avatar</strong>, and an optional <strong>wishlist</strong>. Guests do not need to provide an email address, password, or phone number.
+                    To run the name draw, we only ask for a <strong>display name</strong>, your chosen <strong>avatar</strong>, and an optional <strong>wishlist</strong>. Guests do not need to provide an email address, password, or phone number.
                   </p>
                 </section>
 
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     2. How your info is used
                   </h2>
                   <p style={{ margin: 0 }}>
@@ -140,8 +145,8 @@ function LegalPage({ initialTab = 'privacy' }) {
                   </p>
                 </section>
 
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     3. Local storage &amp; retention
                   </h2>
                   <p style={{ margin: 0 }}>
@@ -155,22 +160,22 @@ function LegalPage({ initialTab = 'privacy' }) {
               <h1 className="hero-title compact" style={{ marginBottom: '6px' }}>
                 Terms of Use
               </h1>
-              <p style={{ color: '#5f6d8a', fontSize: '0.85rem', margin: '0 0 24px 0' }}>
+              <p style={{ color: 'var(--ink-3)', fontSize: '0.85rem', margin: '0 0 24px 0' }}>
                 A few quick ground rules for hosting and joining parties.
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', color: '#4a5a78', fontSize: '0.95rem', lineHeight: 1.6 }}>
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', color: 'var(--ink-2)', fontSize: '0.95rem', lineHeight: 1.6 }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     1. Friendly participation
                   </h2>
                   <p style={{ margin: 0 }}>
-                    Please use respectful display names and keep wishlists appropriate for your party group. Room codes should only be shared with people invited to your exchange.
+                    Please use respectful display names and keep wishlists appropriate for your party group. Room codes should only be shared with people invited to your draw.
                   </p>
                 </section>
 
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     2. Host controls
                   </h2>
                   <p style={{ margin: 0 }}>
@@ -178,12 +183,12 @@ function LegalPage({ initialTab = 'privacy' }) {
                   </p>
                 </section>
 
-                <section style={{ background: '#f7faff', padding: '16px 18px', borderRadius: '14px', border: '1px solid #dfe7f4' }}>
-                  <h2 style={{ color: '#13233f', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
                     3. Casual use
                   </h2>
                   <p style={{ margin: 0 }}>
-                    This app is provided as-is for casual holiday and party gift exchanges. We do not process payments, ship items, or guarantee uninterrupted availability.
+                    This app is provided as-is for casual gatherings and celebrations. We do not process payments, ship items, or guarantee uninterrupted availability.
                   </p>
                 </section>
               </div>

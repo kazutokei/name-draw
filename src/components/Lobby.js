@@ -3,7 +3,7 @@ import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'luc
 import { APP_TEXT } from '../config';
 import { showToast } from '../services/alertService';
 
-function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false, actions, priceRule }) {
+function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
   const [editingBudget, setEditingBudget] = useState(false);
   const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
@@ -35,6 +35,18 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
   return (
     <div className="auth-card" style={{ textAlign: 'left' }}>
 
+      {/* 0. WHAT WE'RE CELEBRATING */}
+      {occasionName && (
+        <div style={{ marginBottom: '20px' }}>
+          {occasionLabel && occasionLabel !== occasionName && (
+            <div style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--ink-3)', marginBottom: '2px' }}>
+              {occasionLabel}
+            </div>
+          )}
+          <h1 className="hero-title compact" style={{ margin: 0 }}>{occasionName}</h1>
+        </div>
+      )}
+
       {/* 1. TOP INVITE & BUDGET BAR */}
       <div className="lobby-top-grid" style={{
         display: 'grid',
@@ -44,11 +56,11 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
       }}>
         {/* Room Code Ticket */}
         <div className="lobby-room-code" style={{
-          background: '#13233f',
+          background: 'var(--ink)',
           color: 'white',
           padding: '16px',
           borderRadius: '14px',
-          border: '1.5px solid #C62828',
+          border: '1.5px solid var(--red)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -56,7 +68,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
           minWidth: 0,
         }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '0.75rem', color: '#a9bbe0', marginBottom: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--frost-300)', marginBottom: '4px' }}>
               Room code
             </div>
             <div style={{
@@ -78,7 +90,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
             title={copied ? 'Copied' : 'Copy room code'}
             aria-label={copied ? 'Copied' : 'Copy room code'}
             style={{
-              background: copied ? '#1f3b78' : 'rgba(255,255,255,0.12)',
+              background: copied ? 'var(--night-700)' : 'rgba(255,255,255,0.12)',
               border: '1px solid rgba(255,255,255,0.18)',
               color: 'white',
               borderRadius: '8px',
@@ -97,10 +109,10 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
 
         {/* Gift Budget Tile */}
         <div style={{
-          background: '#eef3fb',
+          background: 'var(--frost-100)',
           padding: '16px',
           borderRadius: '14px',
-          border: '1px solid #dfe7f4',
+          border: '1px solid var(--frost-200)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -110,7 +122,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
           <div style={{ minWidth: 0 }}>
             <div style={{
               fontSize: '0.75rem',
-              color: '#4a5a78',
+              color: 'var(--ink-2)',
               marginBottom: '4px',
               display: 'flex',
               alignItems: 'center',
@@ -119,7 +131,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               <Tag size={13} strokeWidth={1.5} />
               <span>{APP_TEXT.priceLabel}</span>
             </div>
-            <div className="lobby-budget-value" style={{ fontSize: '1.15rem', fontWeight: 600, color: '#1f3b78' }}>
+            <div className="lobby-budget-value" style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--night-700)' }}>
               {priceRule || 'Open budget'}
             </div>
           </div>
@@ -133,8 +145,8 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               aria-label="Edit budget"
               style={{
                 background: 'white',
-                border: '1px solid #cbd7ea',
-                color: '#4a5a78',
+                border: '1px solid var(--frost-300)',
+                color: 'var(--ink-2)',
                 borderRadius: '8px',
                 padding: '8px',
                 cursor: 'pointer',
@@ -151,14 +163,14 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
       {/* Inline Budget Editor (Host only, toggles open) */}
       {isHost && editingBudget && (
         <div style={{
-          background: '#f4f7fd',
+          background: 'var(--frost-50)',
           padding: '16px',
           borderRadius: '12px',
-          border: '1px solid #dfe7f4',
+          border: '1px solid var(--frost-200)',
           marginBottom: '24px',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: '#4a5a78' }}>
+            <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--ink-2)' }}>
               Set gift budget
             </label>
             <button
@@ -167,7 +179,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#5f6d8a',
+                color: 'var(--ink-3)',
                 fontSize: '0.8rem',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
@@ -198,8 +210,8 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
 
       {/* 2. PARTICIPANTS STATUS BAR (full tree rendered on the right) */}
       <div className="lobby-participant-status" style={{
-        background: '#fafbfe',
-        border: '1px solid #dfe7f4',
+        background: 'var(--frost-50)',
+        border: '1px solid var(--frost-200)',
         borderRadius: '12px',
         padding: '12px 16px',
         marginBottom: '20px',
@@ -207,14 +219,14 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
         justifyContent: 'space-between',
         alignItems: 'center',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#13233f', fontWeight: 500, fontSize: '0.9rem' }}>
-          <Users size={16} strokeWidth={1.5} style={{ color: '#1f3b78' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--ink)', fontWeight: 500, fontSize: '0.9rem' }}>
+          <Users size={16} strokeWidth={1.5} style={{ color: 'var(--night-700)' }} />
           <span>Participants</span>
         </div>
         <span className="lobby-player-count" style={{
           fontSize: '0.8rem',
-          color: '#1f3b78',
-          background: '#eef3fb',
+          color: 'var(--night-700)',
+          background: 'var(--frost-100)',
           padding: '4px 10px',
           borderRadius: '999px',
           fontWeight: 600,
@@ -229,12 +241,12 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
           display: 'flex',
           alignItems: 'flex-start',
           gap: '10px',
-          background: '#eef3fb',
-          border: '1px solid #cbd7ea',
+          background: 'var(--frost-100)',
+          border: '1px solid var(--frost-300)',
           borderRadius: '12px',
           padding: '10px 14px',
           marginBottom: '20px',
-          color: '#1f3b78',
+          color: 'var(--night-700)',
           fontSize: '0.84rem',
           lineHeight: 1.45,
         }}>
@@ -255,8 +267,8 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
       {/* 3. SECRET WISHLIST (if playing) */}
       {myPlayer && (
         <div style={{
-          background: '#f4f7fd',
-          border: '1px solid #dfe7f4',
+          background: 'var(--frost-50)',
+          border: '1px solid var(--frost-200)',
           borderRadius: '14px',
           padding: '16px',
           marginBottom: isHost ? '20px' : '0',
@@ -273,12 +285,12 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               gap: '6px',
               fontSize: '0.85rem',
               fontWeight: 500,
-              color: '#13233f',
+              color: 'var(--ink)',
             }}>
-              <Gift size={15} strokeWidth={1.5} style={{ color: '#C62828' }} />
+              <Gift size={15} strokeWidth={1.5} style={{ color: 'var(--red)' }} />
               <span>Your secret wishlist</span>
             </label>
-            <span style={{ fontSize: '0.75rem', color: '#5f6d8a' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>
               Hidden until reveal
             </span>
           </div>
@@ -305,7 +317,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               className="modern-btn"
               onClick={handleSaveWishlist}
               style={{
-                background: isSaved ? '#1f3b78' : '#13233f',
+                background: isSaved ? 'var(--night-700)' : 'var(--ink)',
                 minWidth: '84px',
                 padding: '10px 16px',
                 fontSize: '0.9rem',
@@ -326,7 +338,7 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
       {isHost ? (
         <div style={{
           paddingTop: '16px',
-          borderTop: '1px solid #dfe7f4',
+          borderTop: '1px solid var(--frost-200)',
         }}>
           <div style={{
             display: 'flex',
@@ -336,15 +348,15 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
             marginBottom: '10px',
             flexWrap: 'wrap',
           }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#13233f' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--ink)' }}>
               Host controls
             </span>
             <span style={{
               fontSize: '0.75rem',
               fontWeight: 500,
-              color: '#1f3b78',
-              background: '#eef3fb',
-              border: '1px solid #cbd7ea',
+              color: 'var(--night-700)',
+              background: 'var(--frost-100)',
+              border: '1px solid var(--frost-300)',
               borderRadius: '999px',
               padding: '2px 10px',
             }}>
@@ -360,9 +372,9 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
               marginBottom: '12px',
               cursor: 'pointer',
               fontSize: '0.85rem',
-              color: '#4a5a78',
-              background: '#f7faff',
-              border: '1px solid #dfe7f4',
+              color: 'var(--ink-2)',
+              background: 'var(--frost-50)',
+              border: '1px solid var(--frost-200)',
               borderRadius: '10px',
               padding: '10px 12px',
             }}>
@@ -370,10 +382,10 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
                 type="checkbox"
                 checked={hostCanViewMaster}
                 onChange={(e) => actions.toggleHostMaster(e.target.checked)}
-                style={{ width: '16px', height: '16px', accentColor: '#1f3b78', flexShrink: 0 }}
+                style={{ width: '16px', height: '16px', accentColor: 'var(--night-700)', flexShrink: 0 }}
               />
               <span>
-                Allow me to view master list <span style={{ color: '#5f6d8a' }}>(shown to all players)</span>
+                Allow me to view master list <span style={{ color: 'var(--ink-3)' }}>(shown to all players)</span>
               </span>
             </label>
           )}
@@ -421,13 +433,13 @@ function Lobby({ roomCode, players, myPlayer, isHost, hostCanViewMaster = false,
         <div style={{
           marginTop: '16px',
           textAlign: 'center',
-          color: '#1f3b78',
+          color: 'var(--night-700)',
           fontWeight: 500,
           fontSize: '0.875rem',
-          background: '#eef3fb',
+          background: 'var(--frost-100)',
           padding: '10px',
           borderRadius: '10px',
-          border: '1px solid #dfe7f4',
+          border: '1px solid var(--frost-200)',
         }}>
           Ready to play — waiting for host to start
         </div>
