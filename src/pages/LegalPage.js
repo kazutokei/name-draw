@@ -32,7 +32,7 @@ function LegalPage({ initialTab = 'privacy' }) {
             }}
           >
             <ArrowLeft size={16} strokeWidth={1.75} />
-            <span>Back to party</span>
+            <span>Back to home</span>
           </Link>
         </div>
       </nav>
