@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveGuestProfile, updateGuestProfile } from '../services/guestProfile';
-import { AVATARS } from '../assets/christmasAvatars';
+import { AVATARS } from '../assets/avatars';
 
 // Only autofocus with a fine pointer (desktop). On phones it scrolls the
 // avatar picker out of view and pops the keyboard immediately.
@@ -34,7 +34,7 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
 
         {/* Header */}
         <h1 className="hero-title">
-          {existingProfile ? 'Edit profile' : 'Gift Exchange'}
+          {existingProfile ? 'Edit profile' : 'Welcome'}
         </h1>
         <p className="hero-subtitle">
           {existingProfile
@@ -53,18 +53,18 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
                 width: '96px',
                 height: '96px',
                 borderRadius: '50%',
-                border: '3px solid #1f3b78',
+                border: '3px solid var(--night-700)',
                 objectFit: 'cover',
               }}
             />
-            <p style={{ color: '#4a5a78', fontSize: '0.85rem', marginTop: '8px', marginBottom: 0, fontWeight: 500 }}>
+            <p style={{ color: 'var(--ink-2)', fontSize: '0.85rem', marginTop: '8px', marginBottom: 0, fontWeight: 500 }}>
               {selectedAvatar.name}
             </p>
           </div>
 
           {/* Avatar Grid */}
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ fontWeight: 500, color: '#4a5a78', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
+            <label style={{ fontWeight: 500, color: 'var(--ink-2)', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
               Select character
             </label>
             <div className="profile-avatar-grid" style={{
@@ -82,9 +82,9 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
                     padding: '4px',
                     borderRadius: '50%',
                     border: avatarId === avatar.id
-                      ? '3px solid #1f3b78'
+                      ? '3px solid var(--night-700)'
                       : '3px solid transparent',
-                    background: avatarId === avatar.id ? '#eef3fb' : 'transparent',
+                    background: avatarId === avatar.id ? 'var(--frost-100)' : 'transparent',
                     cursor: 'pointer',
                     transition: 'border-color 0.15s, background-color 0.15s',
                   }}
@@ -118,7 +118,7 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
               autoFocus={canAutofocus}
             />
             {error && (
-              <p style={{ color: '#C62828', fontSize: '0.85rem', marginTop: '6px', marginBottom: 0 }}>
+              <p style={{ color: 'var(--red)', fontSize: '0.85rem', marginTop: '6px', marginBottom: 0 }}>
                 {error}
               </p>
             )}
@@ -144,15 +144,15 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
             margin: '14px 0 0 0',
             textAlign: 'center',
             fontSize: '0.78rem',
-            color: '#5f6d8a',
+            color: 'var(--ink-3)',
             lineHeight: 1.5,
           }}>
             By continuing, you agree to our{' '}
-            <Link to="/terms" style={{ color: '#1f3b78', fontWeight: 500 }}>
+            <Link to="/terms" style={{ color: 'var(--night-700)', fontWeight: 500 }}>
               Terms of Use
             </Link>{' '}
             and{' '}
-            <Link to="/privacy" style={{ color: '#1f3b78', fontWeight: 500 }}>
+            <Link to="/privacy" style={{ color: 'var(--night-700)', fontWeight: 500 }}>
               Privacy Policy
             </Link>.
           </p>

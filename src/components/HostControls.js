@@ -4,11 +4,11 @@ import { RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 function HostControls({ isRevealed, actions, canViewMasterList = false, showMasterList = false, onToggleMasterList, hasSecretResult = false }) {
   return (
     <div style={{
-      background: '#f4f7fd',
+      background: 'var(--frost-50)',
       padding: '20px',
       borderRadius: '16px',
       marginBottom: '24px',
-      border: '1px solid #dfe7f4',
+      border: '1px solid var(--frost-200)',
     }}>
       <div style={{
         display: 'flex',
@@ -21,16 +21,16 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
         <span style={{
           fontSize: '0.8rem',
           fontWeight: 600,
-          color: '#13233f',
+          color: 'var(--ink)',
         }}>
           Host controls
         </span>
         <span style={{
           fontSize: '0.75rem',
           fontWeight: 500,
-          color: '#1f3b78',
-          background: '#eef3fb',
-          border: '1px solid #cbd7ea',
+          color: 'var(--night-700)',
+          background: 'var(--frost-100)',
+          border: '1px solid var(--frost-300)',
           borderRadius: '999px',
           padding: '2px 10px',
         }}>
@@ -42,7 +42,7 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
         <button
           className="btn-primary"
           onClick={actions.revealAll}
-          style={{ background: '#C62828' }}
+          style={{ background: 'var(--red)' }}
         >
           Reveal all results
         </button>
@@ -68,7 +68,7 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
       <div style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: canViewMasterList ? 'space-between' : 'flex-end',
+        justifyContent: canViewMasterList ? 'space-between' : 'center',
         gap: '8px',
         marginTop: '10px',
         flexWrap: 'wrap',
@@ -87,8 +87,8 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
               minHeight: '36px',
               borderRadius: '999px',
               background: '#ffffff',
-              border: '1px solid #cbd7ea',
-              color: '#1f3b78',
+              border: '1px solid var(--frost-300)',
+              color: 'var(--night-700)',
               fontFamily: 'inherit',
               fontSize: '0.84rem',
               fontWeight: 600,
@@ -113,7 +113,7 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
             padding: '8px 16px',
             minHeight: '36px',
             borderRadius: '999px',
-            background: '#1f3b78',
+            background: 'var(--night-700)',
             border: 'none',
             color: '#ffffff',
             fontFamily: 'inherit',

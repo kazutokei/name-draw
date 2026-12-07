@@ -1,26 +1,54 @@
 import React, { useState } from 'react';
 import { supabase, generateRoomCode } from '../services/supabaseClient';
 import { showError, showToast } from '../services/alertService';
-import { AVATARS } from '../assets/christmasAvatars';
+import { AVATARS } from '../assets/avatars';
+import { OCCASIONS, suggestedName } from '../themes';
 
-function Home({ guestProfile, onJoinRoom }) {
+function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   const [joinCode, setJoinCode] = useState('');
   const [joinAsPlayer, setJoinAsPlayer] = useState(true);
+  const [celebrationName, setCelebrationName] = useState(() => suggestedName(occasion));
   const [pendingAction, setPendingAction] = useState(null); // null | 'create' | 'join'
 
   const { id: guestId, name: displayName, avatarId } = guestProfile;
   const avatarUrl = AVATARS.find(a => a.id === avatarId)?.url || '';
 
+  const handlePickOccasion = (id) => {
+    onOccasionChange(id);
+    setCelebrationName(suggestedName(id));
+  };
+
   // --- CREATE A NEW ROOM ---
   const handleCreateRoom = async () => {
-    setPendingAction('create');
-    const newCode = generateRoomCode();
+    const cleanName = celebrationName.trim();
+    if (!cleanName) return showToast('Give your celebration a name', 'warning');
 
-    const { data: room, error: roomError } = await supabase
-      .from('rooms')
-      .insert([{ code: newCode, host_id: guestId }])
-      .select()
-      .single();
+    setPendingAction('create');
+
+    let room = null;
+    let roomError = null;
+
+    // Retry on rare 6-char room code collision (Postgres 23505)
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const newCode = generateRoomCode();
+      ({ data: room, error: roomError } = await supabase
+        .from('rooms')
+        .insert([{ code: newCode, host_id: guestId, occasion, occasion_name: cleanName }])
+        .select()
+        .single());
+
+      // Fallback when the occasion migration hasn't been run yet
+      if (roomError && /occasion/i.test(roomError.message || '')) {
+        ({ data: room, error: roomError } = await supabase
+          .from('rooms')
+          .insert([{ code: newCode, host_id: guestId }])
+          .select()
+          .single());
+        if (!roomError) showToast('Run the Supabase migration to save the occasion for guests', 'warning');
+      }
+
+      if (!roomError || roomError.code !== '23505') break;
+    }
 
     if (roomError) {
       setPendingAction(null);
@@ -105,7 +133,7 @@ function Home({ guestProfile, onJoinRoom }) {
               width: '56px',
               height: '56px',
               borderRadius: '50%',
-              border: '2px solid #1f3b78',
+              border: '2px solid var(--night-700)',
               objectFit: 'cover',
               flexShrink: 0,
             }}
@@ -122,16 +150,16 @@ function Home({ guestProfile, onJoinRoom }) {
 
         {/* JOIN SECTION */}
         <div style={{
-          background: '#f4f7fd',
+          background: 'var(--frost-50)',
           padding: '20px',
           borderRadius: '16px',
-          border: '1px solid #dfe7f4',
+          border: '1px solid var(--frost-200)',
         }}>
           <label style={{
             display: 'block',
             textAlign: 'center',
             marginBottom: '12px',
-            color: '#4a5a78',
+            color: 'var(--ink-2)',
             fontWeight: 500,
             fontSize: '0.9rem',
           }}>
@@ -156,7 +184,7 @@ function Home({ guestProfile, onJoinRoom }) {
 
         <div style={{
           textAlign: 'center',
-          color: '#5f6d8a',
+          color: 'var(--ink-3)',
           fontWeight: 500,
           margin: '20px 0',
           fontSize: '0.85rem',
@@ -166,23 +194,56 @@ function Home({ guestProfile, onJoinRoom }) {
 
         {/* CREATE / HOST SECTION */}
         <div style={{
-          border: '1.5px dashed #1f3b78',
+          border: '1.5px dashed var(--night-700)',
           padding: '20px',
           borderRadius: '16px',
-          background: '#eef3fb',
+          background: 'var(--frost-100)',
         }}>
-          <h3 style={{ color: '#13233f', marginTop: 0, marginBottom: '12px', textAlign: 'center', fontSize: '1.05rem' }}>
+          <h3 style={{ color: 'var(--ink)', marginTop: 0, marginBottom: '14px', textAlign: 'center', fontSize: '1.05rem' }}>
             Host a new room
           </h3>
+
+          <div style={{ textAlign: 'left', marginBottom: '14px' }}>
+            <div id="occasion-label" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>
+              What are you celebrating?
+            </div>
+            <div className="occasion-chips" role="radiogroup" aria-labelledby="occasion-label">
+              {OCCASIONS.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={occasion === o.id}
+                  className={`occasion-chip${occasion === o.id ? ' selected' : ''}`}
+                  onClick={() => handlePickOccasion(o.id)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="input-group" style={{ marginBottom: '14px' }}>
+            <label htmlFor="celebration-name">Name of celebration</label>
+            <input
+              id="celebration-name"
+              type="text"
+              value={celebrationName}
+              onChange={e => setCelebrationName(e.target.value)}
+              placeholder="e.g. Office party 2026"
+              maxLength={40}
+            />
+          </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
             <input
               type="checkbox"
               id="joinCheck"
-              style={{ width: '16px', height: '16px', accentColor: '#1f3b78' }}
+              style={{ width: '16px', height: '16px', accentColor: 'var(--night-700)' }}
               checked={joinAsPlayer}
               onChange={e => setJoinAsPlayer(e.target.checked)}
             />
-            <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: '#4a5a78', fontWeight: 500, fontSize: '0.9rem' }}>
+            <label htmlFor="joinCheck" style={{ cursor: 'pointer', color: 'var(--ink-2)', fontWeight: 500, fontSize: '0.9rem' }}>
               I want to join as a player too
             </label>
           </div>

@@ -28,6 +28,50 @@ CREATE INDEX IF NOT EXISTS idx_participants_guest_id ON participants(guest_id);
 -- 7. Transparent host master-list setting on rooms
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS host_can_view_master BOOLEAN DEFAULT FALSE;
 
+-- 8. Occasion the room is celebrating (drives the theme for every guest)
+--    occasion: exchange | christmas | newyear | eid | valentine | other
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS occasion TEXT DEFAULT 'exchange';
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS occasion_name TEXT DEFAULT '';
+
+-- 9. Scalability & integrity constraints
+--    Prevent race-condition duplicate gift picks within the same room
+CREATE UNIQUE INDEX IF NOT EXISTS idx_participants_unique_pick
+  ON participants(room_id, picked_number)
+  WHERE picked_number IS NOT NULL;
+
+--    Guarantee unique 6-character room codes
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rooms_unique_code
+  ON rooms(code);
+
+--    Speed up room participant queries ordered by join time
+CREATE INDEX IF NOT EXISTS idx_participants_room_joined
+  ON participants(room_id, joined_at);
+
+-- 10. Periodic cleanup helper for expired rooms (default: older than 7 days)
+CREATE OR REPLACE FUNCTION cleanup_old_rooms(retention_days INT DEFAULT 7)
+RETURNS INT
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  deleted_count INT;
+BEGIN
+  DELETE FROM participants
+  WHERE room_id IN (
+    SELECT id FROM rooms
+    WHERE created_at < NOW() - make_interval(days => retention_days)
+  );
+
+  DELETE FROM rooms
+  WHERE created_at < NOW() - make_interval(days => retention_days);
+
+  GET DIAGNOSTICS deleted_count = ROW_COUNT;
+  RETURN deleted_count;
+END;
+$$;
+-- Optional: if pg_cron is enabled in Supabase (Database -> Extensions -> pg_cron),
+-- schedule daily cleanup at 3 AM UTC:
+-- SELECT cron.schedule('cleanup-old-rooms', '0 3 * * *', $$SELECT cleanup_old_rooms(7);$$);
+
 -- ============================================================
 -- Row Level Security (RLS) — safe & re-runnable
 -- ============================================================

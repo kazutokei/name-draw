@@ -8,31 +8,168 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Great+Vibes&display=swap');
 
+/* ------------------------------------------------------------
+   THEMES
+   Every colour in the app comes from these tokens. The occasion a
+   room is celebrating picks one [data-theme] block (set on <html>
+   by applyTheme in themes.js). :root is the neutral "general" look,
+   used for plain gift exchanges and custom occasions.
+   --night-*  deep brand tones (backdrop, primary buttons)
+   --frost-*  card tints and borders
+   --red      the action colour (named for history; it is per-theme)
+   ------------------------------------------------------------ */
 :root {
+  --night-950: #12102e;
+  --night-900: #1b1850;
+  --night-800: #2a2578;
+  --night-700: #3a35a0;
+  --night-600: #5750c8;
+
+  --frost-0:   #ffffff;
+  --frost-50:  #faf9ff;
+  --frost-100: #f0efff;
+  --frost-200: #e1dffa;
+  --frost-300: #cdc9f0;
+
+  --ink:   #1e1b3a;   /* primary text on light */
+  --ink-2: #4f4b78;   /* secondary */
+  --ink-3: #66628a;   /* muted (AA on white) */
+
+  --red:      #d9462f;
+  --red-dark: #b53724;
+  --gold:     #ffc857;
+  --gold-ink: #5a3d00;
+
+  --scene-sky:
+    radial-gradient(ellipse at 78% 16%, rgba(255, 200, 120, 0.30), transparent 55%),
+    linear-gradient(180deg, #12102e 0%, #2a2578 48%, #5a52d0 100%);
+  --scene-hill-1: #4a43b8;
+  --scene-hill-2: #38329b;
+  --scene-hill-3: #27226f;
+  --scene-ground-top: #f4f2ff;
+  --scene-ground-bottom: #d9d5f6;
+  --scene-orb: radial-gradient(circle at 38% 36%, #fff8e6 0%, #ffe3a8 55%, #f5c46a 100%);
+  --scene-orb-glow: 0 0 40px 10px rgba(255, 220, 150, 0.35), 0 0 140px 50px rgba(160, 150, 255, 0.22);
+  --scene-ink: #ffffff;
+
+  --radius-card: 20px;
+  --radius-ctl: 12px;
+  --shadow-card: 0 18px 48px rgba(5, 12, 35, 0.45), 0 2px 6px rgba(5, 12, 35, 0.2);
+}
+
+/* Christmas — winter night, snowy village, festive red */
+[data-theme="christmas"] {
   --night-950: #0a1530;
   --night-900: #0f1f45;
   --night-800: #172d63;
   --night-700: #1f3b78;
   --night-600: #2f529f;
-
-  --frost-0:   #ffffff;
   --frost-50:  #f7faff;
   --frost-100: #eef3fb;
   --frost-200: #dfe7f4;
   --frost-300: #cbd7ea;
-
-  --ink:   #13233f;   /* primary text on light */
-  --ink-2: #4a5a78;   /* secondary */
-  --ink-3: #5f6d8a;   /* muted (AA on white) */
-
+  --ink:   #13233f;
+  --ink-2: #4a5a78;
+  --ink-3: #5f6d8a;
   --red:      #c62828;
   --red-dark: #a51f1f;
   --gold:     #f4c05a;
   --gold-ink: #5a3d00;
+  --scene-sky:
+    radial-gradient(ellipse at 78% 18%, rgba(120, 160, 255, 0.28), transparent 55%),
+    linear-gradient(180deg, #0a1530 0%, #132a63 45%, #2c55a8 100%);
+  --scene-orb: radial-gradient(circle at 38% 36%, #fffdf4 0%, #fbf1d3 55%, #ecdcae 100%);
+  --scene-orb-glow: 0 0 40px 10px rgba(255, 244, 210, 0.35), 0 0 140px 50px rgba(160, 190, 255, 0.22);
+  --scene-ground-top: #f7faff;
+  --scene-ground-bottom: #d6e2f5;
+}
 
-  --radius-card: 20px;
-  --radius-ctl: 12px;
-  --shadow-card: 0 18px 48px rgba(5, 12, 35, 0.45), 0 2px 6px rgba(5, 12, 35, 0.2);
+/* New Year's Eve — midnight sky, fireworks, champagne gold */
+[data-theme="newyear"] {
+  --night-950: #070b1f;
+  --night-900: #0c1236;
+  --night-800: #141c52;
+  --night-700: #1d2a78;
+  --night-600: #3346b4;
+  --frost-50:  #f8f9ff;
+  --frost-100: #eef0fc;
+  --frost-200: #dde1f5;
+  --frost-300: #c8cee9;
+  --ink:   #12163a;
+  --ink-2: #474d78;
+  --ink-3: #5c6290;
+  --red:      #a21caf;
+  --red-dark: #86198f;
+  --gold:     #ffd166;
+  --gold-ink: #4a3300;
+  --scene-sky:
+    radial-gradient(ellipse at 50% 20%, rgba(120, 90, 255, 0.28), transparent 55%),
+    linear-gradient(180deg, #050816 0%, #0c1236 50%, #1f2b7a 100%);
+  --scene-hill-1: #26338f;
+  --scene-hill-2: #1a2569;
+  --scene-hill-3: #111848;
+  --scene-ground-top: #eef0fc;
+  --scene-ground-bottom: #cfd5f0;
+}
+
+/* Eid — deep teal night, crescent moon, lantern gold */
+[data-theme="eid"] {
+  --night-950: #04201f;
+  --night-900: #07302d;
+  --night-800: #0c4540;
+  --night-700: #0f5f57;
+  --night-600: #17857a;
+  --frost-50:  #f7fbf9;
+  --frost-100: #ebf5f1;
+  --frost-200: #d6e9e2;
+  --frost-300: #bcd8ce;
+  --ink:   #0f2a27;
+  --ink-2: #3f5a56;
+  --ink-3: #557470;
+  --red:      #b45309;
+  --red-dark: #92400e;
+  --gold:     #f4c05a;
+  --gold-ink: #4a3300;
+  --scene-sky:
+    radial-gradient(ellipse at 22% 18%, rgba(244, 192, 90, 0.22), transparent 55%),
+    linear-gradient(180deg, #031816 0%, #07302d 50%, #11766b 100%);
+  --scene-hill-1: #148070;
+  --scene-hill-2: #0d5e55;
+  --scene-hill-3: #08413b;
+  --scene-ground-top: #f1f8f5;
+  --scene-ground-bottom: #cfe5dd;
+  --scene-orb: radial-gradient(circle at 38% 36%, #fffdf0 0%, #fbeec0 55%, #f0d681 100%);
+  --scene-orb-glow: 0 0 40px 10px rgba(255, 236, 170, 0.35), 0 0 140px 50px rgba(90, 220, 190, 0.2);
+}
+
+/* Valentine's Day — rose dusk, floating hearts */
+[data-theme="valentine"] {
+  --night-950: #2a0a1c;
+  --night-900: #451030;
+  --night-800: #6b1a48;
+  --night-700: #9d2463;
+  --night-600: #c13a80;
+  --frost-50:  #fff9fb;
+  --frost-100: #fdeef3;
+  --frost-200: #f7dce6;
+  --frost-300: #ecc3d3;
+  --ink:   #3a1226;
+  --ink-2: #6b4458;
+  --ink-3: #7d566a;
+  --red:      #d6284f;
+  --red-dark: #b01e3f;
+  --gold:     #ffc2d1;
+  --gold-ink: #5a1030;
+  --scene-sky:
+    radial-gradient(ellipse at 78% 16%, rgba(255, 170, 190, 0.32), transparent 55%),
+    linear-gradient(180deg, #2a0a1c 0%, #6b1a48 50%, #c0457f 100%);
+  --scene-hill-1: #c9528a;
+  --scene-hill-2: #a63a73;
+  --scene-hill-3: #7f2956;
+  --scene-ground-top: #fff3f7;
+  --scene-ground-bottom: #f5d2de;
+  --scene-orb: radial-gradient(circle at 38% 36%, #fff6f8 0%, #ffd5df 55%, #ff9db5 100%);
+  --scene-orb-glow: 0 0 40px 10px rgba(255, 190, 205, 0.4), 0 0 140px 50px rgba(255, 120, 160, 0.25);
 }
 
 * { box-sizing: border-box; }
@@ -74,15 +211,19 @@ body {
 /* ------------------------------------------------------------
    WINTER SCENE (fixed backdrop)
    ------------------------------------------------------------ */
-.winter-scene {
+.winter-scene,
+.theme-scene {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 78% 18%, rgba(120, 160, 255, 0.28), transparent 55%),
-    linear-gradient(180deg, #0a1530 0%, #132a63 45%, #2c55a8 100%);
+  background: var(--scene-sky);
+  animation: sceneFadeIn 0.6s ease both;
+}
+@keyframes sceneFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .winter-scene, .theme-scene { animation: none; }
 }
 
 .scene-stars {
@@ -101,10 +242,8 @@ body {
   width: clamp(72px, 13vw, 190px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 36%, #fffdf4 0%, #fbf1d3 55%, #ecdcae 100%);
-  box-shadow:
-    0 0 40px 10px rgba(255, 244, 210, 0.35),
-    0 0 140px 50px rgba(160, 190, 255, 0.22);
+  background: var(--scene-orb);
+  box-shadow: var(--scene-orb-glow);
 }
 
 .scene-land {
@@ -129,6 +268,73 @@ body {
   0%   { transform: translate3d(0, -10px, 0); }
   50%  { transform: translate3d(var(--sway), 50vh, 0); }
   100% { transform: translate3d(0, 105vh, 0); }
+}
+
+/* --- Other occasion scenes ------------------------------------ */
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes confettiFall {
+  0%   { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--sway), 50vh, 0) rotate(calc(var(--spin) / 2)); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(var(--spin)); }
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -40px;
+  animation-name: heartRise;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes heartRise {
+  0%   { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50%  { transform: translate3d(var(--sway), -55vh, 0) rotate(8deg); }
+  100% { transform: translate3d(0, -112vh, 0) rotate(-8deg); }
+}
+
+.firework {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  animation: fireworkBurst 5s ease-out infinite;
+}
+@keyframes fireworkBurst {
+  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  8%   { opacity: 1; }
+  45%  { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  70%  { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
+}
+
+.scene-crescent {
+  position: absolute;
+  top: clamp(64px, 10vh, 120px);
+  right: clamp(16px, 9vw, 160px);
+  width: clamp(80px, 14vw, 200px);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(244, 192, 90, 0.55));
+}
+
+.scene-lanterns {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 46%;
+}
+.scene-lantern { animation: lanternSway 4.8s ease-in-out infinite alternate; }
+@keyframes lanternSway {
+  from { transform: rotate(-3deg); }
+  to   { transform: rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece, .floating-heart, .firework, .scene-lantern, .snowflake, .scene-star { animation: none; }
+  .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
 }
 
 /* ------------------------------------------------------------
@@ -258,7 +464,7 @@ body {
 .profile-menu-item:focus-visible { background: var(--frost-100); outline: none; }
 .profile-menu-item.danger { color: var(--red); }
 .profile-menu-item.danger:hover,
-.profile-menu-item.danger:focus-visible { background: #fdecea; }
+.profile-menu-item.danger:focus-visible { background: color-mix(in srgb, var(--red) 10%, white); }
 
 /* ------------------------------------------------------------
    MAIN LAYOUT
@@ -355,6 +561,14 @@ body {
   filter: drop-shadow(0 -2px 2px rgba(5, 12, 35, 0.12));
 }
 
+/* Outside Christmas there is no snow: a themed accent edge instead */
+html:not([data-theme="christmas"]) .auth-card::before,
+html:not([data-theme="christmas"]) .game-card::before { display: none; }
+html:not([data-theme="christmas"]) .auth-card,
+html:not([data-theme="christmas"]) .game-card {
+  box-shadow: var(--shadow-card), inset 0 5px 0 0 var(--night-700);
+}
+
 /* ------------------------------------------------------------
    TYPE
    ------------------------------------------------------------ */
@@ -409,7 +623,7 @@ p.hero-subtitle {
 .input-group textarea:focus {
   outline: none;
   border-color: var(--night-700);
-  box-shadow: 0 0 0 3px rgba(31, 59, 120, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--night-700) 18%, transparent);
 }
 
 input[type="checkbox"] { width: 20px !important; height: 20px !important; accent-color: var(--red) !important; }
@@ -429,7 +643,7 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   font-size: 1rem;
   cursor: pointer;
   width: 100%;
-  box-shadow: 0 6px 16px rgba(198, 40, 40, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--red) 32%, transparent);
   transition: background-color 0.15s, transform 0.1s;
 }
 .btn-primary:hover  { background: var(--red-dark); }
@@ -443,7 +657,7 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 
 .btn-primary.btn-navy {
   background: var(--night-700);
-  box-shadow: 0 6px 16px rgba(31, 59, 120, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--night-700) 32%, transparent);
 }
 .btn-primary.btn-navy:hover { background: var(--night-800); }
 
@@ -598,7 +812,7 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   font-family: 'Outfit', monospace;
   transition: border-color 0.15s;
 }
-.modern-input:focus       { border-color: var(--night-700); box-shadow: 0 0 0 3px rgba(31, 59, 120, 0.15); }
+.modern-input:focus       { border-color: var(--night-700); box-shadow: 0 0 0 3px color-mix(in srgb, var(--night-700) 18%, transparent); }
 .modern-input::placeholder { color: #8f9bb3; }
 
 .modern-btn {
@@ -874,4 +1088,35 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   .scene-snow { display: none; }
   .scene-star,
   .hero-image { animation: none; }
+}
+
+@keyframes sparklePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.8); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+
+/* ------------------------------------------------------------
+   OCCASION PICKER
+   ------------------------------------------------------------ */
+.occasion-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.occasion-chip {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--frost-300);
+  background: var(--frost-0);
+  color: var(--night-700);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+.occasion-chip:hover { border-color: var(--night-600); }
+.occasion-chip:active { transform: scale(0.97); }
+.occasion-chip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.occasion-chip.selected {
+  background: var(--night-700);
+  border-color: var(--night-700);
+  color: #ffffff;
 }

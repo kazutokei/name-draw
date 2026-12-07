@@ -20,7 +20,7 @@ const ORNAMENT_SLOTS = [
 ];
 
 const BAUBLE_COLORS = [
-  '#C62828', // crimson red
+  'var(--red)', // crimson red
   '#d97706', // warm gold
   '#1565c0', // winter blue
   '#2E7D32', // pine green
@@ -51,7 +51,7 @@ function ParticipantTree({ players = [], myPlayer }) {
           aria-hidden="true"
         >
           {/* Ground shadow */}
-          <ellipse cx="200" cy="404" rx="130" ry="16" fill="#f7faff" opacity="0.9" />
+          <ellipse cx="200" cy="404" rx="130" ry="16" fill="var(--frost-50)" opacity="0.9" />
 
           {/* Trunk */}
           <rect x="176" y="348" width="48" height="52" rx="6" fill="#6d4c41" />
@@ -122,12 +122,12 @@ function ParticipantTree({ players = [], myPlayer }) {
             left: '50%',
             transform: 'translate(-50%, -50%)',
             background: 'rgba(255, 255, 255, 0.92)',
-            color: '#13233f',
+            color: 'var(--ink)',
             padding: '8px 16px',
             borderRadius: '10px',
             fontSize: '0.85rem',
             fontWeight: 500,
-            border: '1px solid #dfe7f4',
+            border: '1px solid var(--frost-200)',
             whiteSpace: 'nowrap',
           }}>
             Waiting for players to join
@@ -179,7 +179,7 @@ function ParticipantTree({ players = [], myPlayer }) {
                 padding: '3px',
                 border: isMe ? '2.5px solid #ffffff' : '2px solid rgba(255,255,255,0.75)',
                 boxShadow: isMe
-                  ? '0 0 0 2px #C62828, 0 4px 10px rgba(0,0,0,0.25)'
+                  ? '0 0 0 2px var(--red), 0 4px 10px rgba(0,0,0,0.25)'
                   : '0 3px 8px rgba(0,0,0,0.22)',
                 display: 'flex',
                 alignItems: 'center',
