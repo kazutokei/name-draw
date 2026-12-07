@@ -22,7 +22,7 @@ const v = (name) => `var(${name})`;
 
 /* ---------- shared pieces ---------- */
 
-function Stars({ count = 70, seed = 7 }) {
+function Stars({ count = 32, seed = 7 }) {
   const stars = useMemo(() => {
     const r = seeded(seed);
     return Array.from({ length: count }, () => ({
@@ -41,7 +41,7 @@ function Stars({ count = 70, seed = 7 }) {
           key={i}
           cx={s.cx} cy={s.cy} r={s.r}
           fill="#ffffff"
-          className="scene-star"
+          className={i % 3 === 0 ? 'scene-star' : undefined}
           style={{ opacity: s.o, animationDuration: `${s.d}s` }}
         />
       ))}
@@ -79,7 +79,7 @@ const CONFETTI_COLORS = ['var(--gold)', 'var(--red)', 'var(--night-600)', '#ffff
 function GeneralScene() {
   const pieces = useMemo(() => {
     const r = seeded(21);
-    return Array.from({ length: 34 }, (_, i) => ({
+    return Array.from({ length: 16 }, (_, i) => ({
       left: r() * 100,
       size: 6 + r() * 8,
       dur: 12 + r() * 12,
@@ -124,11 +124,9 @@ function GeneralScene() {
 /* ---------- New Year's Eve ---------- */
 
 const BURSTS = [
-  { left: 14, top: 14, size: 200, color: '#ffd166', delay: 0 },
-  { left: 72, top: 8, size: 240, color: '#ff7ac8', delay: 1.1 },
-  { left: 44, top: 26, size: 170, color: '#7ad7ff', delay: 2.2 },
-  { left: 88, top: 34, size: 150, color: '#ffd166', delay: 3.1 },
-  { left: 28, top: 40, size: 140, color: '#c4a6ff', delay: 4 },
+  { left: 16, top: 14, size: 190, color: '#ffd166', delay: 0 },
+  { left: 72, top: 10, size: 220, color: '#ff7ac8', delay: 1.4 },
+  { left: 45, top: 28, size: 165, color: '#7ad7ff', delay: 2.8 },
 ];
 
 function Firework({ color }) {
@@ -174,7 +172,7 @@ function NewYearScene() {
 
   return (
     <div className="theme-scene" data-scene="newyear" aria-hidden="true">
-      <Stars count={90} seed={5} />
+      <Stars count={36} seed={5} />
       {BURSTS.map((b, i) => (
         <div
           key={i}
@@ -259,7 +257,7 @@ function Mosque({ x, base, s }) {
 function EidScene() {
   return (
     <div className="theme-scene" data-scene="eid" aria-hidden="true">
-      <Stars count={80} seed={9} />
+      <Stars count={32} seed={9} />
       <svg className="scene-crescent" viewBox="0 0 100 100">
         <defs>
           <mask id="crescentMask">
@@ -296,7 +294,7 @@ const HEART_COLORS = ['#ffffff', '#ffc2d1', '#ff8fab', '#ffd6e0'];
 function ValentineScene() {
   const hearts = useMemo(() => {
     const r = seeded(77);
-    return Array.from({ length: 26 }, (_, i) => ({
+    return Array.from({ length: 14 }, (_, i) => ({
       left: r() * 100,
       size: 12 + r() * 26,
       dur: 11 + r() * 12,

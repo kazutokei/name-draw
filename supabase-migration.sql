@@ -91,6 +91,15 @@ CREATE POLICY "Guests can update own row"
   ON participants FOR UPDATE
   USING (true);
 
+DROP POLICY IF EXISTS "Guests can leave rooms" ON participants;
+CREATE POLICY "Guests can leave rooms"
+  ON participants FOR DELETE
+  USING (true);
+
+-- One device / guest account per room
+CREATE UNIQUE INDEX IF NOT EXISTS idx_participants_unique_guest
+  ON participants(room_id, guest_id);
+
 -- Rooms policies
 DROP POLICY IF EXISTS "Anyone can read rooms" ON rooms;
 CREATE POLICY "Anyone can read rooms"
@@ -104,4 +113,9 @@ CREATE POLICY "Anyone can create rooms"
 DROP POLICY IF EXISTS "Anyone can update rooms" ON rooms;
 CREATE POLICY "Anyone can update rooms"
   ON rooms FOR UPDATE
+  USING (true);
+
+DROP POLICY IF EXISTS "Anyone can delete empty rooms" ON rooms;
+CREATE POLICY "Anyone can delete empty rooms"
+  ON rooms FOR DELETE
   USING (true);

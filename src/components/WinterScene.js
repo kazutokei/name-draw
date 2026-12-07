@@ -68,14 +68,14 @@ function House({ x, base, w, h, wall }) {
 function WinterScene() {
   const { stars, flakes, treeline, edgePines } = useMemo(() => {
     const r = seeded(7);
-    const starList = Array.from({ length: 90 }, () => ({
+    const starList = Array.from({ length: 36 }, () => ({
       cx: r() * 1440,
       cy: r() * 420,
       r: 0.6 + r() * 1.6,
       o: 0.35 + r() * 0.6,
       d: 2 + r() * 4,
     }));
-    const flakeList = Array.from({ length: 48 }, () => ({
+    const flakeList = Array.from({ length: 18 }, () => ({
       left: r() * 100,
       size: 2 + r() * 5,
       dur: 9 + r() * 12,
@@ -104,7 +104,7 @@ function WinterScene() {
             cx={s.cx} cy={s.cy} r={s.r}
             fill="#ffffff"
             style={{ opacity: s.o, animationDuration: `${s.d}s` }}
-            className="scene-star"
+            className={i % 3 === 0 ? 'scene-star' : undefined}
           />
         ))}
       </svg>

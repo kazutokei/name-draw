@@ -259,7 +259,6 @@ body {
   top: -10px;
   border-radius: 50%;
   background: #fff;
-  filter: blur(0.3px);
   animation-name: snowfall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -336,6 +335,19 @@ body {
   .confetti-piece, .floating-heart, .firework, .scene-lantern, .snowflake, .scene-star { animation: none; }
   .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
 }
+
+html[data-reduce-motion="true"] .confetti-piece,
+html[data-reduce-motion="true"] .floating-heart,
+html[data-reduce-motion="true"] .firework,
+html[data-reduce-motion="true"] .scene-lantern,
+html[data-reduce-motion="true"] .snowflake,
+html[data-reduce-motion="true"] .scene-star,
+html[data-reduce-motion="true"] .hero-image,
+html[data-reduce-motion="true"] svg path {
+  animation: none !important;
+}
+html[data-reduce-motion="true"] .scene-snow { display: none; }
+html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
 
 /* ------------------------------------------------------------
    NAVBAR
@@ -515,12 +527,6 @@ body {
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 18px 28px rgba(5, 12, 35, 0.5));
-  animation: gentleFloat 5s ease-in-out infinite;
-}
-@keyframes gentleFloat {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-10px); }
-  100% { transform: translateY(0); }
 }
 
 .page-loading {
