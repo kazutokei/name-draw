@@ -92,7 +92,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
       return showError('Room not found', 'Check the code and try again.');
     }
 
-    // 2. Add Player to Room (avoid duplicates)
+    // 2. Add Player to Room (avoid duplicates, block late joins once started)
     const { data: existing } = await supabase
       .from('participants')
       .select('*')
@@ -101,6 +101,11 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
       .single();
 
     if (!existing) {
+      if (room.is_started) {
+        setPendingAction(null);
+        return showError('Game already started', 'Ask the host to reset the lobby if you still need to join.');
+      }
+
       const { error: joinError } = await supabase
         .from('participants')
         .insert([{
@@ -110,7 +115,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
           avatar_url: avatarUrl,
         }]);
 
-      if (joinError) {
+      if (joinError && joinError.code !== '23505') {
         setPendingAction(null);
         return showError('Join failed', joinError.message);
       }

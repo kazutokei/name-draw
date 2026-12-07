@@ -7,7 +7,7 @@ export const DEFAULT_OCCASION = 'exchange';
 export const OCCASIONS = [
   {
     id: 'exchange',
-    label: 'Gift exchange',
+    label: 'Gift Exchange',
     theme: 'general',
     greeting: 'Draw a name',
     tagline: 'Pick, swap and surprise',
@@ -31,7 +31,7 @@ export const OCCASIONS = [
   },
   {
     id: 'eid',
-    label: 'Eid gift exchange',
+    label: 'Eid Gift Exchange',
     theme: 'eid',
     greeting: 'Eid Mubarak',
     tagline: 'Share gifts, share the joy',

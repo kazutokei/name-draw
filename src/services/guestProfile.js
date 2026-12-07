@@ -3,7 +3,24 @@
 // No login required — guests are identified by a random UUID.
 
 const PROFILE_KEY = 'xmas_guest_profile';
+const DEVICE_ID_KEY = 'name_draw_device_id';
 const EXPIRY_MS = 3 * 24 * 60 * 60 * 1000; // 3 days in milliseconds
+
+/**
+ * Returns the persistent per-device ID (one device = one guest account).
+ */
+export const getOrCreateDeviceId = () => {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+};
 
 /**
  * Returns the current guest profile if it exists and hasn't expired.
@@ -31,8 +48,9 @@ export const getGuestProfile = () => {
  * Generates a random UUID as the guest's permanent ID.
  */
 export const saveGuestProfile = (name, avatarId) => {
+  const existing = getGuestProfile();
   const profile = {
-    id: crypto.randomUUID(),
+    id: existing?.id || getOrCreateDeviceId(),
     name: name.trim(),
     avatarId,
     createdAt: Date.now(),

@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, ChevronDown, RotateCcw, ShieldCheck, FileText } from 'lucide-react';
+import { Pencil, ChevronDown, ShieldCheck, FileText, Sparkles } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { showToast, showConfirm } from '../services/alertService';
-import { getGuestProfile, clearGuestProfile, getProfileDaysLeft } from '../services/guestProfile';
+import { getGuestProfile, getProfileDaysLeft } from '../services/guestProfile';
 import { AVATARS } from '../assets/avatars';
 import ProfileSetup from '../components/ProfileSetup';
 import Home from '../components/Home';
@@ -16,18 +16,35 @@ import ThemeHero from '../components/ThemeHero';
 import { DEFAULT_OCCASION, getOccasion, applyTheme } from '../themes';
 import Logo from '../components/Logo';
 
+const REDUCE_MOTION_KEY = 'name_draw_reduce_motion';
+
+function getInitialReduceMotion() {
+  try {
+    const saved = localStorage.getItem(REDUCE_MOTION_KEY);
+    if (saved !== null) return saved === 'true';
+    return typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
 function GuestApp() {
   const [guestProfile, setGuestProfile] = useState(null);
   const [profileChecked, setProfileChecked] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [previewOccasion, setPreviewOccasion] = useState(DEFAULT_OCCASION);
+  const [reduceMotion, setReduceMotion] = useState(getInitialReduceMotion);
 
   const [roomId, setRoomId]           = useState(null);
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
 
   const menuRef = useRef(null);
+  const participantsRef = useRef([]);
+  participantsRef.current = participants;
 
   // --- CHECK PROFILE ON LOAD ---
   useEffect(() => {
@@ -54,30 +71,45 @@ function GuestApp() {
     fetchRoomData();
 
     const applyParticipantEvent = (payload) => {
-      setParticipants((prev) => {
-        if (payload.eventType === 'INSERT') {
-          const row = payload.new;
-          if (!row || prev.some((p) => p.id === row.id)) return prev;
+      if (payload.eventType === 'INSERT') {
+        const row = payload.new;
+        if (!row) return;
+        const alreadyInList = participantsRef.current.some((p) => p.id === row.id);
+        if (!alreadyInList && row.guest_id !== guestProfile.id) {
+          showToast(`${row.name} joined the room`, 'info');
+        }
+        setParticipants((prev) => {
+          if (prev.some((p) => p.id === row.id)) return prev;
           return [...prev, row].sort((a, b) =>
             String(a.joined_at || '').localeCompare(String(b.joined_at || ''))
           );
-        }
-        if (payload.eventType === 'UPDATE') {
-          const row = payload.new;
-          if (!row) return prev;
+        });
+        return;
+      }
+
+      if (payload.eventType === 'UPDATE') {
+        const row = payload.new;
+        if (!row) return;
+        setParticipants((prev) => {
           const exists = prev.some((p) => p.id === row.id);
           return exists
             ? prev.map((p) => (p.id === row.id ? row : p))
             : [...prev, row].sort((a, b) =>
                 String(a.joined_at || '').localeCompare(String(b.joined_at || ''))
               );
+        });
+        return;
+      }
+
+      if (payload.eventType === 'DELETE') {
+        const oldId = payload.old?.id;
+        if (!oldId) return;
+        const leaving = participantsRef.current.find((p) => p.id === oldId);
+        if (leaving && leaving.guest_id !== guestProfile.id) {
+          showToast(`${leaving.name} left the room`, 'info');
         }
-        if (payload.eventType === 'DELETE') {
-          const oldId = payload.old?.id;
-          return oldId ? prev.filter((p) => p.id !== oldId) : prev;
-        }
-        return prev;
-      });
+        setParticipants((prev) => prev.filter((p) => p.id !== oldId));
+      }
     };
 
     const channel = supabase
@@ -87,9 +119,25 @@ function GuestApp() {
         filter: `room_id=eq.${roomId}`,
       }, applyParticipantEvent)
       .on('postgres_changes', {
-        event: 'UPDATE', schema: 'public', table: 'rooms',
+        event: '*', schema: 'public', table: 'rooms',
         filter: `id=eq.${roomId}`,
-      }, (payload) => setRoomData(payload.new))
+      }, (payload) => {
+        if (payload.eventType === 'DELETE') {
+          setRoomId(null);
+          setRoomData(null);
+          setParticipants([]);
+          showToast('Room was closed by the host', 'info');
+          return;
+        }
+        if (payload.new) {
+          setRoomData((prev) => {
+            if (prev && prev.host_id !== guestProfile.id && payload.new.host_id === guestProfile.id) {
+              showToast('You are now the room host', 'info');
+            }
+            return payload.new;
+          });
+        }
+      })
       .subscribe();
 
     return () => {
@@ -116,10 +164,65 @@ function GuestApp() {
 
   const myParticipant = participants.find(user => user.guest_id === guestProfile?.id) || null;
 
-  const handleLeaveRoom = () => {
+  const clearLocalRoom = () => {
     setRoomId(null);
     setRoomData(null);
     setParticipants([]);
+  };
+
+  const handleLeaveRoom = async () => {
+    if (!roomId) return;
+
+    if (isHost) {
+      const others = participants.filter((p) => p.guest_id !== guestProfile?.id);
+      if (others.length > 0) {
+        const nextHost = others[0];
+        const ok = await showConfirm(
+          'Leave room?',
+          `Host controls will pass to ${nextHost.name}.`,
+          'Leave'
+        );
+        if (!ok) return;
+
+        await supabase.from('rooms').update({ host_id: nextHost.guest_id }).eq('id', roomId);
+        if (!roomData?.is_started && myParticipant) {
+          await supabase.from('participants').delete().eq('id', myParticipant.id);
+        }
+      } else {
+        const ok = await showConfirm(
+          'Leave room?',
+          'No other players are here, so this room will be closed.',
+          'Leave & close'
+        );
+        if (!ok) return;
+
+        await supabase.from('participants').delete().eq('room_id', roomId);
+        await supabase.from('rooms').delete().eq('id', roomId);
+      }
+      clearLocalRoom();
+      return;
+    }
+
+    if (roomData?.is_started) {
+      const ok = await showConfirm(
+        'Leave active game?',
+        'Your spot will stay in this round so the remaining picks still match up.',
+        'Leave'
+      );
+      if (!ok) return;
+    } else if (myParticipant) {
+      await supabase.from('participants').delete().eq('id', myParticipant.id);
+    }
+
+    clearLocalRoom();
+  };
+
+  const handleToggleReduceMotion = () => {
+    setReduceMotion((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(REDUCE_MOTION_KEY, String(next)); } catch {}
+      return next;
+    });
   };
 
   const handleProfileComplete = async (profile) => {
@@ -135,14 +238,6 @@ function GuestApp() {
         .eq('id', myParticipant.id);
       showToast('Profile updated', 'success');
     }
-  };
-
-  const handleResetProfile = () => {
-    clearGuestProfile();
-    setMenuOpen(false);
-    setEditingProfile(false);
-    handleLeaveRoom();
-    setGuestProfile(null);
   };
 
   // --- GAME ACTIONS ---
@@ -230,6 +325,10 @@ function GuestApp() {
     applyTheme(activeOccasionId);
   }, [activeOccasionId]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-reduce-motion', reduceMotion ? 'true' : 'false');
+  }, [reduceMotion]);
+
   // --- RENDER ---
   if (!profileChecked) return null;
 
@@ -253,6 +352,19 @@ function GuestApp() {
         <div className="navbar-actions">
           {roomId && (
             <button className="logout leave-room" onClick={handleLeaveRoom}>Leave room</button>
+          )}
+
+          {!guestProfile && (
+            <button
+              type="button"
+              className="logout"
+              onClick={handleToggleReduceMotion}
+              title={reduceMotion ? 'Turn on background animations' : 'Turn off animations (saves battery)'}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Sparkles size={15} strokeWidth={1.75} />
+              <span>{reduceMotion ? 'Motion: Off' : 'Motion: On'}</span>
+            </button>
           )}
 
           {guestProfile && !editingProfile && (
@@ -300,11 +412,11 @@ function GuestApp() {
                   <button
                     type="button"
                     role="menuitem"
-                    className="profile-menu-item danger"
-                    onClick={handleResetProfile}
+                    className="profile-menu-item"
+                    onClick={handleToggleReduceMotion}
                   >
-                    <RotateCcw size={16} strokeWidth={1.5} />
-                    <span>Switch guest</span>
+                    <Sparkles size={16} strokeWidth={1.5} style={{ color: 'var(--ink-2)' }} />
+                    <span>Animations: {reduceMotion ? 'Off' : 'On'}</span>
                   </button>
 
                   <div style={{ height: '1px', background: 'var(--frost-200)', margin: '4px 0' }} />
