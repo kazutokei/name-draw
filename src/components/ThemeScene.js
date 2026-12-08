@@ -25,29 +25,37 @@ const v = (name) => `var(${name})`;
 /* ---------- shared stars ---------- */
 
 function Stars({ count = 32, seed = 7 }) {
-  const stars = useMemo(() => {
+  const { steady, twinkle } = useMemo(() => {
     const r = seeded(seed);
-    return Array.from({ length: count }, () => ({
-      cx: r() * 1440,
-      cy: r() * 420,
-      r: 0.6 + r() * 1.6,
-      o: 0.35 + r() * 0.6,
-      d: 2 + r() * 4,
-    }));
+    const steadyList = [];
+    const twinkleList = [];
+    for (let i = 0; i < count; i++) {
+      const star = {
+        cx: r() * 1440,
+        cy: r() * 420,
+        r: 0.6 + r() * 1.6,
+        o: 0.35 + r() * 0.6,
+      };
+      r();
+      if (i % 3 === 0) twinkleList.push(star);
+      else steadyList.push(star);
+    }
+    return { steady: steadyList, twinkle: twinkleList };
   }, [count, seed]);
 
   return (
-    <svg className="scene-stars" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
-      {stars.map((s, i) => (
-        <circle
-          key={i}
-          cx={s.cx} cy={s.cy} r={s.r}
-          fill="#ffffff"
-          className={i % 3 === 0 ? 'scene-star' : undefined}
-          style={{ opacity: s.o, animationDuration: `${s.d}s` }}
-        />
-      ))}
-    </svg>
+    <>
+      <svg className="scene-stars" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
+        {steady.map((s, i) => (
+          <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#ffffff" opacity={s.o} />
+        ))}
+      </svg>
+      <svg className="scene-stars scene-stars-twinkle" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
+        {twinkle.map((s, i) => (
+          <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#ffffff" opacity={s.o} />
+        ))}
+      </svg>
+    </>
   );
 }
 
@@ -66,10 +74,10 @@ const FOOTLIGHTS = Array.from({ length: 11 }, (_, i) => {
 function GeneralScene() {
   const pieces = useMemo(() => {
     const r = seeded(21);
-    return Array.from({ length: 16 }, (_, i) => ({
+    return Array.from({ length: 10 }, (_, i) => ({
       left: r() * 100,
       size: 6 + r() * 8,
-      dur: 12 + r() * 12,
+      dur: 13 + r() * 12,
       delay: -r() * 24,
       sway: 20 + r() * 50,
       spin: 180 + r() * 540,
@@ -185,9 +193,8 @@ function GeneralScene() {
 /* ---------- New Year's Eve (untouched skyscraper skyline & fireworks) ---------- */
 
 const BURSTS = [
-  { left: 16, top: 14, size: 190, color: '#ffd166', delay: 0 },
-  { left: 72, top: 10, size: 220, color: '#ff7ac8', delay: 1.4 },
-  { left: 45, top: 28, size: 165, color: '#7ad7ff', delay: 2.8 },
+  { left: 18, top: 14, size: 190, color: '#ffd166', delay: 0 },
+  { left: 74, top: 12, size: 210, color: '#ff7ac8', delay: 2.2 },
 ];
 
 function Firework({ color }) {
@@ -360,26 +367,43 @@ function EidScene() {
   return (
     <div className="theme-scene" data-scene="eid" aria-hidden="true">
       <Stars count={32} seed={9} />
-      <svg className="scene-crescent" viewBox="0 0 100 100">
+      <svg className="scene-crescent" viewBox="-20 -20 140 140">
         <defs>
+          <radialGradient id="crescentHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f4c05a" stopOpacity="0.45" />
+            <stop offset="55%" stopColor="#f4c05a" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#f4c05a" stopOpacity="0" />
+          </radialGradient>
           <mask id="crescentMask">
-            <rect width="100" height="100" fill="#fff" />
+            <rect x="-20" y="-20" width="140" height="140" fill="#fff" />
             <circle cx="64" cy="42" r="36" fill="#000" />
           </mask>
         </defs>
+        <circle cx="46" cy="52" r="66" fill="url(#crescentHalo)" />
         <circle cx="46" cy="52" r="40" mask="url(#crescentMask)" style={{ fill: 'var(--gold)' }} />
       </svg>
-      <svg className="scene-lanterns" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice">
-        {LANTERNS.map((l, i) => (
-          <g
-            key={i}
-            className="scene-lantern"
-            style={{ transformOrigin: `${l.x}px 0px`, animationDelay: `${l.delay}s` }}
-          >
-            <Lantern {...l} />
-          </g>
-        ))}
-      </svg>
+      <div className="scene-lanterns">
+        {LANTERNS.map((l, i) => {
+          const w = l.size + 16;
+          const h = l.len + l.size * 1.3;
+          return (
+            <svg
+              key={i}
+              className="scene-lantern-item"
+              viewBox={`0 0 ${w} ${h}`}
+              style={{
+                left: `${(l.x / 1440) * 100}%`,
+                width: `${(w / 1440) * 100}vw`,
+                minWidth: `${w * 0.62}px`,
+                maxWidth: `${w}px`,
+                animationDelay: `${l.delay}s`,
+              }}
+            >
+              <Lantern x={w / 2} len={l.len} size={l.size} color={l.color} />
+            </svg>
+          );
+        })}
+      </div>
 
       <svg className="scene-land" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
         <defs>
@@ -483,10 +507,10 @@ function StreetLamp({ x }) {
 function ValentineScene() {
   const hearts = useMemo(() => {
     const r = seeded(77);
-    return Array.from({ length: 14 }, (_, i) => ({
+    return Array.from({ length: 8 }, (_, i) => ({
       left: r() * 100,
-      size: 12 + r() * 26,
-      dur: 11 + r() * 12,
+      size: 12 + r() * 24,
+      dur: 13 + r() * 12,
       delay: -r() * 22,
       sway: 14 + r() * 40,
       color: HEART_COLORS[i % HEART_COLORS.length],
@@ -629,10 +653,10 @@ function BuntingGarland({ x1, y1, qx, qy, x2, y2, count = 9 }) {
 function OtherScene() {
   const orbs = useMemo(() => {
     const r = seeded(91);
-    return Array.from({ length: 14 }, (_, i) => ({
+    return Array.from({ length: 8 }, (_, i) => ({
       left: r() * 100,
       size: 8 + r() * 16,
-      dur: 13 + r() * 12,
+      dur: 14 + r() * 12,
       delay: -r() * 24,
       sway: 18 + r() * 44,
       color: ORB_COLORS[i % ORB_COLORS.length],
@@ -659,7 +683,7 @@ function OtherScene() {
         {/* Left: Grand illuminated Ferris wheel */}
         <g>
           <circle cx="215" cy="608" r="168" fill="#ffb703" opacity="0.08" />
-          <g className="ferris-wheel" style={{ transformOrigin: '215px 608px' }}>
+          <g>
             <circle cx="215" cy="608" r="144" fill="none" stroke="var(--gold)" strokeWidth="4" />
             <circle cx="215" cy="608" r="116" fill="none" stroke="#ff9ebb" strokeWidth="2" opacity="0.65" />
             {WHEEL_SPOKES.map((a, i) => {
@@ -759,4 +783,4 @@ function ThemeScene({ theme = 'general' }) {
   }
 }
 
-export default ThemeScene;
+export default React.memo(ThemeScene);

@@ -247,6 +247,7 @@ body {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
   background: var(--scene-sky);
   animation: sceneFadeIn 0.6s ease both;
 }
@@ -261,8 +262,11 @@ body {
   width: 100%;
   height: 55%;
 }
-.scene-star { animation: twinkle ease-in-out infinite alternate; }
-@keyframes twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+.scene-stars-twinkle {
+  animation: twinkle 4.2s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes twinkle { from { opacity: 0.32; } to { opacity: 1; } }
 
 .scene-moon {
   position: absolute;
@@ -272,7 +276,15 @@ body {
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--scene-orb);
-  box-shadow: var(--scene-orb-glow);
+}
+.scene-moon::after {
+  content: '';
+  position: absolute;
+  inset: -65%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 185, 0.28) 0%, rgba(180, 195, 255, 0.1) 45%, transparent 70%);
+  z-index: -1;
+  pointer-events: none;
 }
 
 .scene-land {
@@ -282,12 +294,18 @@ body {
   height: 100%;
 }
 
-.scene-snow { position: absolute; inset: 0; }
+.scene-snow {
+  position: absolute;
+  inset: 0;
+  contain: layout paint;
+}
 .snowflake {
   position: absolute;
   top: -10px;
   border-radius: 50%;
   background: #fff;
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: snowfall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -302,6 +320,8 @@ body {
 .confetti-piece {
   position: absolute;
   top: -20px;
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: confettiFall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -315,6 +335,8 @@ body {
 .floating-heart {
   position: absolute;
   bottom: -40px;
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: heartRise;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -327,25 +349,25 @@ body {
 
 .firework {
   position: absolute;
-  transform: translate(-50%, -50%) scale(0.2);
+  transform: translate3d(-50%, -50%, 0) scale(0.2);
   opacity: 0;
-  animation: fireworkBurst 5s ease-out infinite;
+  will-change: transform, opacity;
+  animation: fireworkBurst 5.6s ease-out infinite;
 }
 @keyframes fireworkBurst {
-  0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  0%   { transform: translate3d(-50%, -50%, 0) scale(0.2); opacity: 0; }
   8%   { opacity: 1; }
-  45%  { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
-  70%  { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
-  100% { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
+  45%  { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 0.9; }
+  70%  { transform: translate3d(-50%, -50%, 0) scale(1.12); opacity: 0; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(1.12); opacity: 0; }
 }
 
 .scene-crescent {
   position: absolute;
-  top: clamp(64px, 10vh, 120px);
-  right: clamp(16px, 9vw, 160px);
-  width: clamp(80px, 14vw, 200px);
+  top: clamp(48px, 8vh, 100px);
+  right: clamp(8px, 7vw, 136px);
+  width: clamp(104px, 18vw, 250px);
   height: auto;
-  filter: drop-shadow(0 0 28px rgba(244, 192, 90, 0.55));
 }
 
 .scene-lanterns {
@@ -353,25 +375,27 @@ body {
   top: 0; left: 0;
   width: 100%;
   height: 46%;
+  contain: layout style;
 }
-.scene-lantern { animation: lanternSway 4.8s ease-in-out infinite alternate; }
+.scene-lantern-item {
+  position: absolute;
+  top: 0;
+  height: auto;
+  transform-origin: 50% 0%;
+  will-change: transform;
+  animation: lanternSway 5.2s ease-in-out infinite alternate;
+}
 @keyframes lanternSway {
-  from { transform: rotate(-3deg); }
-  to   { transform: rotate(3deg); }
-}
-
-.ferris-wheel {
-  animation: ferrisSpin 72s linear infinite;
-}
-@keyframes ferrisSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  from { transform: translateX(-50%) rotate(-3deg); }
+  to   { transform: translateX(-50%) rotate(3deg); }
 }
 
 .festival-orb {
   position: absolute;
   bottom: -30px;
   border-radius: 50%;
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: orbRise;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -382,26 +406,61 @@ body {
   100% { transform: translate3d(0, -110vh, 0) scale(0.9); }
 }
 
+/* Lighter GPU budget on phones & touch tablets */
+@media (max-width: 768px), (pointer: coarse) {
+  .snowflake:nth-child(n + 6),
+  .confetti-piece:nth-child(n + 6),
+  .floating-heart:nth-child(n + 6),
+  .festival-orb:nth-child(n + 6),
+  .scene-lantern-item:nth-child(even) {
+    display: none;
+  }
+  .scene-lantern-item {
+    animation: none;
+    transform: translateX(-50%);
+    will-change: auto;
+  }
+}
+
+/* Pause all decorative keyframe animations when tab is hidden, unfocused, or idle */
+html[data-page-paused="true"] .scene-stars-twinkle,
+html[data-page-paused="true"] .snowflake,
+html[data-page-paused="true"] .confetti-piece,
+html[data-page-paused="true"] .floating-heart,
+html[data-page-paused="true"] .firework,
+html[data-page-paused="true"] .scene-lantern-item,
+html[data-page-paused="true"] .festival-orb,
+html[data-page-paused="true"] .hero-float {
+  animation-play-state: paused !important;
+  will-change: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .confetti-piece, .floating-heart, .firework, .scene-lantern, .snowflake, .scene-star, .ferris-wheel, .festival-orb { animation: none; }
-  .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  .confetti-piece, .floating-heart, .firework, .scene-lantern-item, .snowflake, .scene-stars-twinkle, .festival-orb, .hero-float {
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .scene-snow { display: none; }
+  .scene-lantern-item { transform: translateX(-50%); }
+  .firework { opacity: 0.55; transform: translate3d(-50%, -50%, 0) scale(1); }
 }
 
 html[data-reduce-motion="true"] .confetti-piece,
 html[data-reduce-motion="true"] .floating-heart,
 html[data-reduce-motion="true"] .firework,
-html[data-reduce-motion="true"] .scene-lantern,
+html[data-reduce-motion="true"] .scene-lantern-item,
 html[data-reduce-motion="true"] .snowflake,
-html[data-reduce-motion="true"] .scene-star,
-html[data-reduce-motion="true"] .ferris-wheel,
+html[data-reduce-motion="true"] .scene-stars-twinkle,
 html[data-reduce-motion="true"] .festival-orb,
+html[data-reduce-motion="true"] .hero-float,
 html[data-reduce-motion="true"] .hero-image,
-html[data-reduce-motion="true"] .hero-image *,
-html[data-reduce-motion="true"] svg path {
+html[data-reduce-motion="true"] .hero-image * {
   animation: none !important;
+  will-change: auto !important;
 }
 html[data-reduce-motion="true"] .scene-snow { display: none; }
-html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+html[data-reduce-motion="true"] .scene-lantern-item { transform: translateX(-50%); }
+html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate3d(-50%, -50%, 0) scale(1); }
 
 /* ------------------------------------------------------------
    NAVBAR
@@ -583,7 +642,6 @@ html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate(
   max-width: 420px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 18px 28px rgba(5, 12, 35, 0.5));
 }
 
 .page-loading {
@@ -1154,26 +1212,15 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   .scene-moon { top: 12px; }
 }
 
-/* Respect users who prefer less motion. */
-@media (prefers-reduced-motion: reduce) {
-  .scene-snow { display: none; }
-  .scene-star,
-  .hero-image,
-  .hero-image * { animation: none !important; }
-}
-
 .hero-float {
-  animation: heroFloat 3.8s ease-in-out infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: heroFloat 4.4s ease-in-out infinite;
 }
 
 @keyframes heroFloat {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-7px); }
-}
-
-@keyframes sparklePulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.8); }
-  50%      { opacity: 1;    transform: scale(1.15); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -6px, 0); }
 }
 
 /* ------------------------------------------------------------
