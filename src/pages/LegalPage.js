@@ -32,7 +32,7 @@ function LegalPage({ initialTab = 'privacy' }) {
             }}
           >
             <ArrowLeft size={16} strokeWidth={1.75} />
-            <span>Back to home</span>
+            <span>{(() => { try { return sessionStorage.getItem('name_draw_room_id') ? 'Back to room' : 'Back to home'; } catch { return 'Back to home'; } })()}</span>
           </Link>
         </div>
       </nav>
