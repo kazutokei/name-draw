@@ -38,13 +38,30 @@ function GuestApp() {
   const [previewOccasion, setPreviewOccasion] = useState(DEFAULT_OCCASION);
   const [reduceMotion, setReduceMotion] = useState(getInitialReduceMotion);
 
-  const [roomId, setRoomId]           = useState(null);
+  const [roomId, setRoomId] = useState(() => {
+    try {
+      return sessionStorage.getItem('name_draw_room_id') || null;
+    } catch {
+      return null;
+    }
+  });
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
 
   const menuRef = useRef(null);
   const participantsRef = useRef([]);
   participantsRef.current = participants;
+
+  // --- PERSIST ACTIVE ROOM ACROSS NAVIGATION / REFRESH ---
+  useEffect(() => {
+    try {
+      if (roomId) {
+        sessionStorage.setItem('name_draw_room_id', roomId);
+      } else {
+        sessionStorage.removeItem('name_draw_room_id');
+      }
+    } catch {}
+  }, [roomId]);
 
   // --- CHECK PROFILE ON LOAD ---
   useEffect(() => {
@@ -147,8 +164,12 @@ function GuestApp() {
   }, [roomId, guestProfile]);
 
   const fetchRoomData = async () => {
-    const { data: r } = await supabase.from('rooms').select('*').eq('id', roomId).single();
-    if (r) setRoomData(r);
+    const { data: r, error } = await supabase.from('rooms').select('*').eq('id', roomId).single();
+    if (error || !r) {
+      clearLocalRoom();
+      return;
+    }
+    setRoomData(r);
     fetchParticipants();
   };
 
