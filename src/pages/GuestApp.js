@@ -45,6 +45,13 @@ function GuestApp() {
       return null;
     }
   });
+  const [cachedOccasion, setCachedOccasion] = useState(() => {
+    try {
+      return sessionStorage.getItem('name_draw_room_occasion') || null;
+    } catch {
+      return null;
+    }
+  });
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
 
@@ -59,6 +66,8 @@ function GuestApp() {
         sessionStorage.setItem('name_draw_room_id', roomId);
       } else {
         sessionStorage.removeItem('name_draw_room_id');
+        sessionStorage.removeItem('name_draw_room_occasion');
+        setCachedOccasion(null);
       }
     } catch {}
   }, [roomId]);
@@ -333,9 +342,18 @@ function GuestApp() {
   // --- THEME ---
   // Inside a room the room's occasion decides the look for everyone; before
   // that, the host sees a live preview of whatever occasion they are picking.
-  const activeOccasionId = roomId && roomData
-    ? (roomData.occasion || DEFAULT_OCCASION)
+  const activeOccasionId = roomId
+    ? (roomData?.occasion || cachedOccasion || DEFAULT_OCCASION)
     : previewOccasion;
+
+  useEffect(() => {
+    if (roomData?.occasion) {
+      setCachedOccasion(roomData.occasion);
+      try {
+        sessionStorage.setItem('name_draw_room_occasion', roomData.occasion);
+      } catch {}
+    }
+  }, [roomData?.occasion]);
   const occasion = getOccasion(activeOccasionId);
   const occasionName = roomData?.occasion_name || '';
 
