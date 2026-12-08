@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
-import { showToast } from '../services/alertService';
 
 function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
@@ -9,18 +8,19 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
   const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [budgetError, setBudgetError] = useState('');
 
   const handleCopyCode = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(roomCode);
       setCopied(true);
-      showToast('Room code copied', 'success');
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1600);
     }
   };
 
   const handleSetPrice = () => {
-    if (!newPrice.trim()) return showToast('Enter a budget amount', 'warning');
+    if (!newPrice.trim()) return setBudgetError('Enter a budget amount');
+    setBudgetError('');
     actions.updatePriceRule(newPrice.trim());
     setNewPrice('');
     setEditingBudget(false);
@@ -90,6 +90,8 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             </div>
           </div>
 
+          <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+          {copied && <span className="copy-bubble" role="status">Copied</span>}
           <button
             type="button"
             className="lobby-icon-btn"
@@ -112,6 +114,7 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
           >
             {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
           </button>
+          </span>
         </div>
 
         {/* Gift Budget Tile */}
@@ -200,7 +203,7 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               className="modern-input"
               placeholder="e.g. $25"
               value={newPrice}
-              onChange={(e) => setNewPrice(e.target.value)}
+              onChange={(e) => { setNewPrice(e.target.value); setBudgetError(''); }}
               style={{ fontSize: '0.95rem', letterSpacing: 'normal', textTransform: 'none', textAlign: 'left', padding: '10px 14px' }}
               autoFocus
             />
@@ -212,6 +215,9 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               Save
             </button>
           </div>
+          {budgetError && (
+            <p role="alert" style={{ color: 'var(--red)', fontSize: '0.8rem', margin: '8px 0 0' }}>{budgetError}</p>
+          )}
         </div>
       )}
 

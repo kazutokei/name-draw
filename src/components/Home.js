@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase, generateRoomCode } from '../services/supabaseClient';
-import { showError, showToast } from '../services/alertService';
+import { showError } from '../services/alertService';
 import { AVATARS } from '../assets/avatars';
 import { OCCASIONS, suggestedName } from '../themes';
 
@@ -9,6 +9,8 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   const [joinAsPlayer, setJoinAsPlayer] = useState(true);
   const [celebrationName, setCelebrationName] = useState(() => suggestedName(occasion));
   const [pendingAction, setPendingAction] = useState(null); // null | 'create' | 'join'
+  const [joinError, setJoinError] = useState('');
+  const [nameError, setNameError] = useState('');
 
   const { id: guestId, name: displayName, avatarId } = guestProfile;
   const avatarUrl = AVATARS.find(a => a.id === avatarId)?.url || '';
@@ -21,7 +23,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   // --- CREATE A NEW ROOM ---
   const handleCreateRoom = async () => {
     const cleanName = celebrationName.trim();
-    if (!cleanName) return showToast('Give your celebration a name', 'warning');
+    if (!cleanName) return setNameError('Give your celebration a name');
 
     setPendingAction('create');
 
@@ -36,16 +38,6 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
         .insert([{ code: newCode, host_id: guestId, occasion, occasion_name: cleanName }])
         .select()
         .single());
-
-      // Fallback when the occasion migration hasn't been run yet
-      if (roomError && /occasion/i.test(roomError.message || '')) {
-        ({ data: room, error: roomError } = await supabase
-          .from('rooms')
-          .insert([{ code: newCode, host_id: guestId }])
-          .select()
-          .single());
-        if (!roomError) showToast('Run the Supabase migration to save the occasion for guests', 'warning');
-      }
 
       if (!roomError || roomError.code !== '23505') break;
     }
@@ -77,7 +69,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
 
   // --- JOIN AN EXISTING ROOM ---
   const handleJoinRoom = async () => {
-    if (!joinCode) return showToast('Enter a room code', 'warning');
+    if (!joinCode) return setJoinError('Enter a room code');
     setPendingAction('join');
 
     // 1. Find Room
@@ -176,7 +168,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
               className="modern-input"
               placeholder="ABC123"
               value={joinCode}
-              onChange={e => setJoinCode(e.target.value)}
+              onChange={e => { setJoinCode(e.target.value); setJoinError(''); }}
               maxLength={6}
               aria-label="Room code"
               style={{ textTransform: 'uppercase', letterSpacing: '4px', fontWeight: 600 }}
@@ -185,6 +177,9 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
               {pendingAction === 'join' ? 'Joining...' : 'Join'}
             </button>
           </div>
+          {joinError && (
+            <p role="alert" style={{ color: 'var(--red)', fontSize: '0.85rem', margin: '8px 0 0', textAlign: 'center' }}>{joinError}</p>
+          )}
         </div>
 
         <div style={{
@@ -234,10 +229,13 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
               id="celebration-name"
               type="text"
               value={celebrationName}
-              onChange={e => setCelebrationName(e.target.value)}
+              onChange={e => { setCelebrationName(e.target.value); setNameError(''); }}
               placeholder={`e.g. Office party ${new Date().getFullYear()}`}
               maxLength={40}
             />
+            {nameError && (
+              <p role="alert" style={{ color: 'var(--red)', fontSize: '0.85rem', margin: '6px 0 0' }}>{nameError}</p>
+            )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>

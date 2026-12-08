@@ -269,14 +269,12 @@ function GuestApp() {
     },
     updatePriceRule: async (val) => {
       await supabase.from('rooms').update({ price_rule: val }).eq('id', roomId);
-      showToast('Budget updated', 'success');
     },
     toggleHostMaster: async (val) => {
       const { error } = await supabase.from('rooms').update({ host_can_view_master: val }).eq('id', roomId);
       if (error) {
-        return showToast('Run the Supabase migration to enable this option', 'warning');
+        return showToast('Could not update this setting. Try again.', 'error');
       }
-      showToast(val ? 'Master list enabled for host' : 'Master list hidden from host', 'info');
     },
     saveWishlist: async (val) => {
       await supabase.from('participants').update({ wishlist: val }).eq('id', myParticipant.id);
@@ -296,7 +294,6 @@ function GuestApp() {
         }
         return showToast('Could not save your pick. Try again.', 'error');
       }
-      showToast(`Picked #${num}`, 'success');
     },
     revealAll: async () => {
       const confirmed = await showConfirm(

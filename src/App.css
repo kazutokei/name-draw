@@ -1248,3 +1248,31 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   border-color: var(--night-700);
   color: #ffffff;
 }
+/* Small confirmation bubble above the copy button */
+.copy-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(5, 12, 35, 0.35);
+  pointer-events: none;
+  animation: copyBubbleIn 0.15s ease-out;
+}
+.copy-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 14px;
+  border: 5px solid transparent;
+  border-top-color: #ffffff;
+}
+@keyframes copyBubbleIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

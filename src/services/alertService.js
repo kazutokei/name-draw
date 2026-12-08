@@ -62,9 +62,9 @@ export const showConfirm = async (title, text, confirmText = 'Yes, do it!') => {
 export const showToast = (title, icon = 'success') => {
   const Toast = Swal.mixin({
     toast: true,
-    position: 'top-end', 
+    position: window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 'bottom' : 'top-end',
     showConfirmButton: false,
-    timer: 3000,
+    timer: 2200,
     timerProgressBar: true,
     didOpen: (toast) => {
       toast.addEventListener('mouseenter', Swal.stopTimer)
