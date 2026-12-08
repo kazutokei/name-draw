@@ -66,19 +66,25 @@ function House({ x, base, w, h, wall }) {
 }
 
 function WinterScene() {
-  const { stars, flakes, treeline, edgePines } = useMemo(() => {
+  const { steadyStars, twinkleStars, flakes, treeline, edgePines } = useMemo(() => {
     const r = seeded(7);
-    const starList = Array.from({ length: 36 }, () => ({
-      cx: r() * 1440,
-      cy: r() * 420,
-      r: 0.6 + r() * 1.6,
-      o: 0.35 + r() * 0.6,
-      d: 2 + r() * 4,
-    }));
-    const flakeList = Array.from({ length: 18 }, () => ({
+    const steady = [];
+    const twinkle = [];
+    for (let i = 0; i < 36; i++) {
+      const star = {
+        cx: r() * 1440,
+        cy: r() * 420,
+        r: 0.6 + r() * 1.6,
+        o: 0.35 + r() * 0.6,
+      };
+      r(); // preserve PRNG sequence for treeline
+      if (i % 3 === 0) twinkle.push(star);
+      else steady.push(star);
+    }
+    const flakeList = Array.from({ length: 10 }, () => ({
       left: r() * 100,
       size: 2 + r() * 5,
-      dur: 9 + r() * 12,
+      dur: 11 + r() * 12,
       delay: -r() * 20,
       sway: 10 + r() * 30,
       o: 0.45 + r() * 0.5,
@@ -91,21 +97,20 @@ function WinterScene() {
       { x: 40, h: 260 }, { x: 130, h: 200 }, { x: 205, h: 150 },
       { x: 1250, h: 160 }, { x: 1330, h: 230 }, { x: 1415, h: 280 },
     ];
-    return { stars: starList, flakes: flakeList, treeline: line, edgePines: edges };
+    return { steadyStars: steady, twinkleStars: twinkle, flakes: flakeList, treeline: line, edgePines: edges };
   }, []);
 
   return (
     <div className="winter-scene" aria-hidden="true">
-      {/* Stars */}
+      {/* Static & single-layer composited twinkling stars (zero per-star SVG repaints) */}
       <svg className="scene-stars" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
-        {stars.map((s, i) => (
-          <circle
-            key={i}
-            cx={s.cx} cy={s.cy} r={s.r}
-            fill="#ffffff"
-            style={{ opacity: s.o, animationDuration: `${s.d}s` }}
-            className={i % 3 === 0 ? 'scene-star' : undefined}
-          />
+        {steadyStars.map((s, i) => (
+          <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#ffffff" opacity={s.o} />
+        ))}
+      </svg>
+      <svg className="scene-stars scene-stars-twinkle" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice">
+        {twinkleStars.map((s, i) => (
+          <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill="#ffffff" opacity={s.o} />
         ))}
       </svg>
 
@@ -183,4 +188,4 @@ function WinterScene() {
   );
 }
 
-export default WinterScene;
+export default React.memo(WinterScene);

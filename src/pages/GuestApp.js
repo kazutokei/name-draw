@@ -329,6 +329,76 @@ function GuestApp() {
     document.documentElement.setAttribute('data-reduce-motion', reduceMotion ? 'true' : 'false');
   }, [reduceMotion]);
 
+  // Pause decorative background animations when the tab is hidden or idle (saves mobile battery & PC GPU)
+  useEffect(() => {
+    if (reduceMotion) {
+      document.documentElement.removeAttribute('data-page-paused');
+      return undefined;
+    }
+
+    const IDLE_MS = 30000;
+    let idleTimer = null;
+    let isPaused = false;
+    let lastWake = 0;
+
+    const setPaused = (next) => {
+      if (isPaused === next) return;
+      isPaused = next;
+      if (next) {
+        document.documentElement.setAttribute('data-page-paused', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-page-paused');
+      }
+    };
+
+    const scheduleIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => setPaused(true), IDLE_MS);
+    };
+
+    const handleActivity = () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (!isPaused && now - lastWake < 2000) return;
+      lastWake = now;
+      setPaused(false);
+      scheduleIdle();
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (idleTimer) clearTimeout(idleTimer);
+        setPaused(true);
+      } else {
+        lastWake = Date.now();
+        setPaused(false);
+        scheduleIdle();
+      }
+    };
+
+    if (document.hidden) {
+      setPaused(true);
+    } else {
+      scheduleIdle();
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pointerdown', handleActivity, { passive: true });
+    window.addEventListener('pointermove', handleActivity, { passive: true });
+    window.addEventListener('keydown', handleActivity, { passive: true });
+    window.addEventListener('scroll', handleActivity, { passive: true });
+
+    return () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pointerdown', handleActivity);
+      window.removeEventListener('pointermove', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
+      window.removeEventListener('scroll', handleActivity);
+      document.documentElement.removeAttribute('data-page-paused');
+    };
+  }, [reduceMotion]);
+
   // --- RENDER ---
   if (!profileChecked) return null;
 

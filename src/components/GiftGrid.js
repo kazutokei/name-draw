@@ -45,4 +45,4 @@ function GiftGrid({ players, myPlayer, isMyTurn, myBroughtGift, onPick }) {
   );
 }
 
-export default GiftGrid;
+export default React.memo(GiftGrid);

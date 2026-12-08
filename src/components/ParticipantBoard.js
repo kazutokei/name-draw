@@ -145,4 +145,4 @@ function ParticipantBoard({ players = [], myPlayer }) {
   );
 }
 
-export default ParticipantBoard;
+export default React.memo(ParticipantBoard);

@@ -8,18 +8,10 @@ import React from 'react';
 const SPARKLE = 'M0,-12 Q2,-2 12,0 Q2,2 0,12 Q-2,2 -12,0 Q-2,-2 0,-12Z';
 const HEART = 'M0 14s-18-11-23-22C-27-17-22-26-14-26c5 0 9 3 14 8 5-5 9-8 14-8 8 0 13 9 9 18C18 3 0 14 0 14z';
 
-function Sparkle({ x, y, s = 1, color = 'var(--gold)', delay = 0 }) {
+function Sparkle({ x, y, s = 1, color = 'var(--gold)' }) {
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
-      <path
-        d={SPARKLE}
-        style={{
-          fill: color,
-          transformBox: 'fill-box',
-          transformOrigin: 'center',
-          animation: `sparklePulse 2.6s ease-in-out ${delay}s infinite`,
-        }}
-      />
+      <path d={SPARKLE} style={{ fill: color }} />
     </g>
   );
 }
@@ -93,7 +85,7 @@ function ExchangeHero() {
       </g>
 
       {/* Picked golden name ticket floating above the bowl */}
-      <g className="hero-float" style={{ animationDelay: '0s' }}>
+      <g>
         <circle cx="200" cy="100" r="56" style={{ fill: 'var(--gold)' }} opacity="0.14" />
         <g transform="translate(200,100) rotate(-8)">
           <path
@@ -145,7 +137,7 @@ function NewYearHero() {
       </g>
 
       {/* Popped cork & fizzing bubbles */}
-      <g className="hero-float" style={{ animationDelay: '-0.6s' }}>
+      <g>
         <g transform="translate(46,122) rotate(-36)">
           <rect x="-8" y="-12" width="16" height="14" rx="4" fill="#e6b87d" />
           <rect x="-6" y="0" width="12" height="10" rx="2" fill="#c9965b" />
@@ -257,8 +249,8 @@ function EidHero() {
         </g>
       </g>
 
-      {/* Upper left: swaying hanging mini lantern */}
-      <g style={{ transformOrigin: '78px 0px', animation: 'lanternSway 4.8s ease-in-out infinite alternate' }}>
+      {/* Upper left: hanging mini lantern */}
+      <g>
         <line x1="78" y1="0" x2="78" y2="52" stroke="var(--gold)" strokeWidth="2.5" />
         <rect x="65" y="52" width="26" height="8" rx="3" style={{ fill: 'var(--gold)' }} />
         <path d="M67,60 Q56,88 68,110 H88 Q100,88 89,60 Z" fill="#e8553d" />
@@ -324,7 +316,7 @@ function ValentineHero() {
       <ellipse cx="200" cy="328" rx="146" ry="13" fill="#000" opacity="0.16" />
 
       {/* Rising floating hearts above envelope */}
-      <g className="hero-float" style={{ animationDelay: '0s' }}>
+      <g>
         <path d={HEART} transform="translate(198,86) scale(1.65) rotate(-6)" style={{ fill: 'var(--red)' }} />
         <path d={HEART} transform="translate(118,96) scale(0.9) rotate(-14)" fill="#ffc2d1" />
         <path d={HEART} transform="translate(274,78) scale(0.85) rotate(12)" fill="#ff7597" />
@@ -385,7 +377,7 @@ function OtherHero() {
       <ellipse cx="200" cy="328" rx="138" ry="13" fill="#000" opacity="0.15" />
 
       {/* Floating balloon bouquet */}
-      <g className="hero-float" style={{ animationDelay: '-0.4s' }}>
+      <g>
         {/* Curved strings */}
         <path d="M142,196 Q164,244 222,282" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.2" />
         <path d="M214,164 Q218,224 222,282" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.2" />
@@ -498,8 +490,8 @@ function ChristmasHero() {
 
       {/* Homage grey spotted kitty riding in the sleigh */}
       <g>
-        {/* Gently swaying slate-grey tail */}
-        <g style={{ transformOrigin: '146px 218px', animation: 'lanternSway 3.6s ease-in-out infinite alternate' }}>
+        {/* Slate-grey tail */}
+        <g>
           <path
             d="M148,220 C118,204 114,154 134,148 C147,144 149,166 144,186"
             fill="none" stroke="#78818f" strokeWidth="17" strokeLinecap="round"
@@ -596,7 +588,7 @@ function ChristmasHero() {
       </g>
 
       {/* Floating North Star & snowflakes */}
-      <g className="hero-float">
+      <g>
         <circle cx="96" cy="68" r="28" style={{ fill: 'var(--gold)' }} opacity="0.16" />
         <Sparkle x={96} y={68} s={1.65} delay={0.1} />
         <SnowflakeIcon x={326} y={88} s={1} />
@@ -634,14 +626,22 @@ function ThemeHero({ occasion = 'exchange' }) {
 
   return (
     <svg
-      className="hero-image"
+      className="hero-image hero-float"
       viewBox="0 0 400 360"
       aria-hidden="true"
       style={{ maxWidth: '440px' }}
     >
+      <defs>
+        <radialGradient id="heroAmbientShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#050c23" stopOpacity="0.42" />
+          <stop offset="65%" stopColor="#050c23" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#050c23" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="200" cy="334" rx="176" ry="24" fill="url(#heroAmbientShadow)" />
       {content}
     </svg>
   );
 }
 
-export default ThemeHero;
+export default React.memo(ThemeHero);

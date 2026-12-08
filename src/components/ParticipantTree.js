@@ -247,4 +247,4 @@ function ParticipantTree({ players = [], myPlayer }) {
   );
 }
 
-export default ParticipantTree;
+export default React.memo(ParticipantTree);
