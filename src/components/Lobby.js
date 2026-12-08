@@ -198,7 +198,7 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
           <div className="modern-input-group" style={{ marginTop: 0 }}>
             <input
               className="modern-input"
-              placeholder="e.g. 500 PHP"
+              placeholder="e.g. $25"
               value={newPrice}
               onChange={(e) => setNewPrice(e.target.value)}
               style={{ fontSize: '0.95rem', letterSpacing: 'normal', textTransform: 'none', textAlign: 'left', padding: '10px 14px' }}
