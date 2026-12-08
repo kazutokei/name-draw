@@ -563,7 +563,17 @@ function GuestApp() {
           </>
         ) : !roomData ? (
           /* 3. Loading room */
-          <div className="page-loading">Loading party</div>
+          <div className="text-section">
+            <div className="auth-card room-skeleton" aria-busy="true" aria-label="Loading room">
+              <div className="skeleton-bar skeleton-title" />
+              <div className="skeleton-grid">
+                <div className="skeleton-box" />
+                <div className="skeleton-box" />
+              </div>
+              <div className="skeleton-bar skeleton-row" />
+              <div className="skeleton-bar skeleton-btn" />
+            </div>
+          </div>
         ) : (
           /* 4. Inside a room */
           <>
