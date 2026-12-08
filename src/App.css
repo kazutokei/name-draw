@@ -172,6 +172,35 @@
   --scene-orb-glow: 0 0 40px 10px rgba(255, 190, 205, 0.4), 0 0 140px 50px rgba(255, 120, 160, 0.25);
 }
 
+/* Other — twilight carnival fairground, sunset plum & marigold gold */
+[data-theme="other"] {
+  --night-950: #160b29;
+  --night-900: #261447;
+  --night-800: #3b1f6b;
+  --night-700: #552d94;
+  --night-600: #7442be;
+  --frost-50:  #fffaf5;
+  --frost-100: #fdf2e9;
+  --frost-200: #f7dfc9;
+  --frost-300: #ebc5a4;
+  --ink:   #24133b;
+  --ink-2: #584373;
+  --ink-3: #6e598a;
+  --red:      #e04f26;
+  --red-dark: #bd3d19;
+  --gold:     #ffb703;
+  --gold-ink: #4d2c00;
+  --scene-sky:
+    radial-gradient(ellipse at 25% 72%, rgba(255, 160, 90, 0.28), transparent 55%),
+    radial-gradient(ellipse at 78% 20%, rgba(190, 110, 255, 0.26), transparent 52%),
+    linear-gradient(180deg, #140a26 0%, #371b66 48%, #8e3f82 100%);
+  --scene-hill-1: #6b2f7a;
+  --scene-hill-2: #4e2166;
+  --scene-hill-3: #33144a;
+  --scene-ground-top: #fff8f0;
+  --scene-ground-bottom: #f3dcc6;
+}
+
 * { box-sizing: border-box; }
 
 /* Images and SVG art can't be dragged out of the page. */
@@ -331,8 +360,30 @@ body {
   to   { transform: rotate(3deg); }
 }
 
+.ferris-wheel {
+  animation: ferrisSpin 72s linear infinite;
+}
+@keyframes ferrisSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.festival-orb {
+  position: absolute;
+  bottom: -30px;
+  border-radius: 50%;
+  animation-name: orbRise;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes orbRise {
+  0%   { transform: translate3d(0, 0, 0) scale(0.85); }
+  50%  { transform: translate3d(var(--sway), -52vh, 0) scale(1.08); }
+  100% { transform: translate3d(0, -110vh, 0) scale(0.9); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .confetti-piece, .floating-heart, .firework, .scene-lantern, .snowflake, .scene-star { animation: none; }
+  .confetti-piece, .floating-heart, .firework, .scene-lantern, .snowflake, .scene-star, .ferris-wheel, .festival-orb { animation: none; }
   .firework { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
 }
 
@@ -342,7 +393,10 @@ html[data-reduce-motion="true"] .firework,
 html[data-reduce-motion="true"] .scene-lantern,
 html[data-reduce-motion="true"] .snowflake,
 html[data-reduce-motion="true"] .scene-star,
+html[data-reduce-motion="true"] .ferris-wheel,
+html[data-reduce-motion="true"] .festival-orb,
 html[data-reduce-motion="true"] .hero-image,
+html[data-reduce-motion="true"] .hero-image *,
 html[data-reduce-motion="true"] svg path {
   animation: none !important;
 }
@@ -482,6 +536,8 @@ html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate(
    MAIN LAYOUT
    ------------------------------------------------------------ */
 .main-content {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1120px;
   padding: 24px;
@@ -497,6 +553,7 @@ html[data-reduce-motion="true"] .firework { opacity: 0.55; transform: translate(
 .image-section {
   flex: 1;
   min-width: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -688,6 +745,10 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 }
 
 .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: white;
   border: 1.5px solid var(--frost-300);
   color: var(--ink-2);
@@ -695,12 +756,14 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   min-height: 48px;
   border-radius: 999px;
   font-family: inherit;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
   width: 100%;
-  transition: border-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, color 0.15s, transform 0.1s;
 }
-.btn-secondary:hover { border-color: var(--night-700); color: var(--night-700); }
+.btn-secondary:hover  { border-color: var(--night-700); color: var(--night-700); }
+.btn-secondary:active { transform: scale(0.98); }
 
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
@@ -1033,10 +1096,6 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 
   .lobby-top-grid { grid-template-columns: 1fr !important; }
 
-  .lobby-host-actions { flex-direction: column; }
-  .lobby-host-actions .btn-primary,
-  .lobby-host-actions .btn-secondary { width: 100% !important; }
-
   /* Phones auto-zoom into inputs with text under 16px and stay zoomed,
      which crops the right side of the page. Keep every field at 16px. */
   .modern-input,
@@ -1073,6 +1132,12 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   .brand-word { display: none; }
 }
 
+@media (max-width: 340px) {
+  .lobby-host-actions { flex-direction: column; }
+  .lobby-host-actions .btn-primary,
+  .lobby-host-actions .btn-secondary { width: 100% !important; }
+}
+
 /* Landscape phones: hide decorative art and tighten the header so the
    form/lobby is the first thing on screen. */
 @media (max-height: 500px) and (max-width: 900px) {
@@ -1093,7 +1158,17 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 @media (prefers-reduced-motion: reduce) {
   .scene-snow { display: none; }
   .scene-star,
-  .hero-image { animation: none; }
+  .hero-image,
+  .hero-image * { animation: none !important; }
+}
+
+.hero-float {
+  animation: heroFloat 3.8s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
 }
 
 @keyframes sparklePulse {

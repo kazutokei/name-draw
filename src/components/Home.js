@@ -235,7 +235,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
               type="text"
               value={celebrationName}
               onChange={e => setCelebrationName(e.target.value)}
-              placeholder="e.g. Office party 2026"
+              placeholder={`e.g. Office party ${new Date().getFullYear()}`}
               maxLength={40}
             />
           </div>

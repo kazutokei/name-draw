@@ -32,13 +32,20 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
     setTimeout(() => setIsSaved(false), 2000);
   };
 
+  const showEyebrow = Boolean(
+    occasionLabel
+    && occasionLabel !== 'Other'
+    && occasionLabel !== 'Gift Exchange'
+    && !occasionName.toLowerCase().includes(occasionLabel.toLowerCase())
+  );
+
   return (
     <div className="auth-card" style={{ textAlign: 'left' }}>
 
       {/* 0. WHAT WE'RE CELEBRATING */}
       {occasionName && (
         <div style={{ marginBottom: '20px' }}>
-          {occasionLabel && occasionLabel !== occasionName && (
+          {showEyebrow && (
             <div style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--ink-3)', marginBottom: '2px' }}>
               {occasionLabel}
             </div>
@@ -418,9 +425,11 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             title="Reset room"
             style={{
               width: 'auto',
-              padding: '14px 16px',
+              flexShrink: 0,
+              padding: '12px 18px',
               display: 'inline-flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '6px',
             }}
           >

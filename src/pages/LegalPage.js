@@ -19,7 +19,7 @@ function LegalPage({ initialTab = 'privacy' }) {
       <nav className="navbar">
         <Link to="/" style={{ textDecoration: 'none' }}>
           <Logo />
-        </Link>
+        </Link> 
         <div className="navbar-actions">
           <Link
             to="/"
