@@ -1,7 +1,7 @@
 # Responsiveness Audit Report
 
 **Date:** 2026-11-30  
-**App:** Christmas Gift Exchange (`christmas-party`)  
+**App:** Christmas Gift Exchange (`name-draw`)  
 **Branch/commit:** `main` @ `2ad20fd` (working tree has partial CSS fixes in progress)  
 **Scope:** Guest profile setup, Home/join-create, Lobby, Game, Reveal, and `/admin` login. Static code review + live browser checks against local dev server (`http://localhost:3000`).
 

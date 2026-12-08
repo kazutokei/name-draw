@@ -32,8 +32,8 @@ You will need Node.js installed on your machine and a free [Supabase](https://su
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/kazutokei/christmas-party.git
-cd christmas-party
+git clone https://github.com/kazutokei/name-draw.git
+cd name-draw
 npm install
 ```
 

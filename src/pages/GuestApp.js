@@ -332,9 +332,7 @@ function GuestApp() {
   // --- RENDER ---
   if (!profileChecked) return null;
 
-  const heroPicture = occasion.theme === 'christmas'
-    ? <img src="/cat-gift.png" alt="" className="hero-image" />
-    : <ThemeHero occasion={occasion.id} />;
+  const heroPicture = <ThemeHero occasion={occasion.id} />;
 
   const heroArt = (
     <div className="image-section">

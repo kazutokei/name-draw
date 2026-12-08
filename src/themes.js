@@ -48,10 +48,10 @@ export const OCCASIONS = [
   {
     id: 'other',
     label: 'Other',
-    theme: 'general',
+    theme: 'other',
     greeting: 'Draw a name',
     tagline: 'Pick, swap and surprise',
-    themeColor: '#1b1850',
+    themeColor: '#261447',
   },
 ];
 
