@@ -1,10 +1,10 @@
 // Guest Profile Service
-// Stores guest identity in localStorage with a 3-day expiry.
+// Stores guest identity in localStorage with a 7-day expiry.
 // No login required — guests are identified by a random UUID.
 
 const PROFILE_KEY = 'xmas_guest_profile';
 const DEVICE_ID_KEY = 'name_draw_device_id';
-const EXPIRY_MS = 3 * 24 * 60 * 60 * 1000; // 3 days in milliseconds
+const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 /**
  * Returns the persistent per-device ID (one device = one guest account).
@@ -87,4 +87,13 @@ export const getProfileDaysLeft = () => {
   if (!profile) return 0;
   const msLeft = profile.expiresAt - Date.now();
   return Math.ceil(msLeft / (24 * 60 * 60 * 1000));
+};
+
+/**
+ * Detects common in-app WebViews (Facebook Messenger, Instagram, etc.)
+ * whose localStorage is isolated from the user's main browser.
+ */
+export const isInAppBrowser = () => {
+  if (typeof navigator === 'undefined') return false;
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok/i.test(navigator.userAgent || '');
 };

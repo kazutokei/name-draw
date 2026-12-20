@@ -150,7 +150,7 @@ function LegalPage({ initialTab = 'privacy' }) {
                     3. Local storage &amp; retention
                   </h2>
                   <p style={{ margin: 0 }}>
-                    Your guest profile (display name, avatar selection, and a random anonymous ID) is stored in your browser&apos;s local storage for <strong>3 days</strong> so you don&apos;t have to re-enter it on refresh. You can clear it anytime using <strong>Switch guest</strong> in the top-right profile menu.
+                    Your guest profile (display name, avatar selection, and a random anonymous ID) is stored in your browser&apos;s local storage for <strong>7 days</strong> so you don&apos;t have to re-enter it on refresh. You can clear it anytime using <strong>Switch guest</strong> in the top-right profile menu.
                   </p>
                 </section>
               </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase, generateRoomCode } from '../services/supabaseClient';
+import { joinRoomByCode } from '../services/roomService';
 import { showError } from '../services/alertService';
 import { AVATARS } from '../assets/avatars';
 import { OCCASIONS, suggestedName } from '../themes';
@@ -8,6 +9,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   const [joinCode, setJoinCode] = useState('');
   const [joinAsPlayer, setJoinAsPlayer] = useState(true);
   const [celebrationName, setCelebrationName] = useState(() => suggestedName(occasion));
+  const [pickMode, setPickMode] = useState('anytime');
   const [pendingAction, setPendingAction] = useState(null); // null | 'create' | 'join'
   const [joinError, setJoinError] = useState('');
   const [nameError, setNameError] = useState('');
@@ -35,7 +37,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
       const newCode = generateRoomCode();
       ({ data: room, error: roomError } = await supabase
         .from('rooms')
-        .insert([{ code: newCode, host_id: guestId, occasion, occasion_name: cleanName }])
+        .insert([{ code: newCode, host_id: guestId, occasion, occasion_name: cleanName, pick_mode: pickMode }])
         .select()
         .single());
 
@@ -72,48 +74,13 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
     if (!joinCode) return setJoinError('Enter a room code');
     setPendingAction('join');
 
-    // 1. Find Room
-    const { data: room, error: findError } = await supabase
-      .from('rooms')
-      .select('*')
-      .eq('code', joinCode.toUpperCase())
-      .single();
-
-    if (findError || !room) {
-      setPendingAction(null);
-      return showError('Room not found', 'Check the code and try again.');
-    }
-
-    // 2. Add Player to Room (avoid duplicates, block late joins once started)
-    const { data: existing } = await supabase
-      .from('participants')
-      .select('*')
-      .eq('room_id', room.id)
-      .eq('guest_id', guestId)
-      .single();
-
-    if (!existing) {
-      if (room.is_started) {
-        setPendingAction(null);
-        return showError('Game already started', 'Ask the host to reset the lobby if you still need to join.');
-      }
-
-      const { error: joinError } = await supabase
-        .from('participants')
-        .insert([{
-          room_id: room.id,
-          guest_id: guestId,
-          name: displayName,
-          avatar_url: avatarUrl,
-        }]);
-
-      if (joinError && joinError.code !== '23505') {
-        setPendingAction(null);
-        return showError('Join failed', joinError.message);
-      }
-    }
+    const { room, errorTitle, errorMessage } = await joinRoomByCode(joinCode, guestProfile, avatarUrl);
 
     setPendingAction(null);
+    if (errorTitle) {
+      return showError(errorTitle, errorMessage);
+    }
+
     onJoinRoom(room.id);
   };
 
@@ -236,6 +203,37 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
             {nameError && (
               <p role="alert" style={{ color: 'var(--red)', fontSize: '0.85rem', margin: '6px 0 0' }}>{nameError}</p>
             )}
+          </div>
+
+          <div style={{ textAlign: 'left', marginBottom: '14px' }}>
+            <div id="pick-mode-label" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>
+              Picking mode
+            </div>
+            <div className="occasion-chips" role="radiogroup" aria-labelledby="pick-mode-label">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={pickMode === 'anytime'}
+                className={`occasion-chip${pickMode === 'anytime' ? ' selected' : ''}`}
+                onClick={() => setPickMode('anytime')}
+              >
+                Pick anytime
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={pickMode === 'turn'}
+                className={`occasion-chip${pickMode === 'turn' ? ' selected' : ''}`}
+                onClick={() => setPickMode('turn')}
+              >
+                Live turns
+              </button>
+            </div>
+            <p style={{ fontSize: '0.8rem', color: 'var(--ink-2)', margin: '8px 0 0', lineHeight: 1.4 }}>
+              {pickMode === 'anytime'
+                ? "Friends can join first, then pick a gift in any order whenever they're free."
+                : 'Players take turns one by one — best when everyone is together live.'}
+            </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>

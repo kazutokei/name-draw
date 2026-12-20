@@ -1,7 +1,7 @@
 import React from 'react';
 import { Gift, Lock, Ban } from 'lucide-react';
 
-function GiftGrid({ players, myPlayer, isMyTurn, myBroughtGift, onPick }) {
+function GiftGrid({ players, myPlayer, canPickNow, remainingCount = 0, myBroughtGift, onPick }) {
   const isSpectator = !myPlayer;
 
   return (
@@ -11,13 +11,14 @@ function GiftGrid({ players, myPlayer, isMyTurn, myBroughtGift, onPick }) {
         const takenBy = players.find(p => p.picked_number === num);
         const isMine = myPlayer && takenBy?.id === myPlayer.id;
         const isMyBrought = myPlayer && (num === myBroughtGift);
+        const isOwnBlocked = isMyBrought && remainingCount > 1;
 
-        const disabled = !!takenBy || isMyBrought || !isMyTurn || isSpectator;
+        const disabled = !!takenBy || isOwnBlocked || !canPickNow || isSpectator;
 
         return (
           <button
             key={num}
-            className={`gift-box-btn ${takenBy ? 'taken' : ''} ${isMine ? 'mine' : ''} ${isMyBrought ? 'disabled-own' : ''}`}
+            className={`gift-box-btn ${takenBy ? 'taken' : ''} ${isMine ? 'mine' : ''} ${isOwnBlocked ? 'disabled-own' : ''}`}
             onClick={() => !disabled && onPick(num)}
             disabled={disabled}
             style={{ fontVariantNumeric: 'tabular-nums', gap: '4px' }}
@@ -27,7 +28,7 @@ function GiftGrid({ players, myPlayer, isMyTurn, myBroughtGift, onPick }) {
                 <Lock size={16} strokeWidth={1.5} />
                 <span style={{ fontSize: '0.8rem', fontWeight: 500 }}>{takenBy.name}</span>
               </>
-            ) : isMyBrought ? (
+            ) : isOwnBlocked ? (
               <>
                 <Ban size={16} strokeWidth={1.5} />
                 <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>Your gift</span>

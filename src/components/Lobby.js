@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Copy, Check, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
+import { Copy, Check, Link2, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
 
-function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, actions, priceRule }) {
+function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, pickMode = 'turn', actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
   const [editingBudget, setEditingBudget] = useState(false);
   const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [budgetError, setBudgetError] = useState('');
 
   const handleCopyCode = () => {
@@ -15,6 +16,14 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
       navigator.clipboard.writeText(roomCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${window.location.origin}/?room=${roomCode}`);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1600);
     }
   };
 
@@ -90,31 +99,59 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             </div>
           </div>
 
-          <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
-          {copied && <span className="copy-bubble" role="status">Copied</span>}
-          <button
-            type="button"
-            className="lobby-icon-btn"
-            onClick={handleCopyCode}
-            title={copied ? 'Copied' : 'Copy room code'}
-            aria-label={copied ? 'Copied' : 'Copy room code'}
-            style={{
-              background: copied ? 'var(--night-700)' : 'rgba(255,255,255,0.12)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              color: 'white',
-              borderRadius: '8px',
-              padding: '8px',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-              transition: 'background-color 0.15s',
-            }}
-          >
-            {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
-          </button>
-          </span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+            {copied && <span className="copy-bubble" role="status">Copied</span>}
+            <button
+              type="button"
+              className="lobby-icon-btn"
+              onClick={handleCopyCode}
+              title={copied ? 'Copied' : 'Copy room code'}
+              aria-label={copied ? 'Copied' : 'Copy room code'}
+              style={{
+                background: copied ? 'var(--night-700)' : 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                color: 'white',
+                borderRadius: '8px',
+                padding: '8px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'background-color 0.15s',
+              }}
+            >
+              {copied ? <Check size={16} strokeWidth={1.5} /> : <Copy size={16} strokeWidth={1.5} />}
+            </button>
+            </span>
+
+            <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+            {copiedLink && <span className="copy-bubble" role="status">Copied</span>}
+            <button
+              type="button"
+              className="lobby-icon-btn"
+              onClick={handleCopyLink}
+              title={copiedLink ? 'Copied invite link' : 'Copy invite link'}
+              aria-label={copiedLink ? 'Copied invite link' : 'Copy invite link'}
+              style={{
+                background: copiedLink ? 'var(--night-700)' : 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                color: 'white',
+                borderRadius: '8px',
+                padding: '8px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'background-color 0.15s',
+              }}
+            >
+              {copiedLink ? <Check size={16} strokeWidth={1.5} /> : <Link2 size={16} strokeWidth={1.5} />}
+            </button>
+            </span>
+          </div>
         </div>
 
         {/* Gift Budget Tile */}
@@ -377,6 +414,45 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             </span>
           </div>
 
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            flexWrap: 'wrap',
+            marginBottom: '12px',
+            background: 'var(--frost-50)',
+            border: '1px solid var(--frost-200)',
+            borderRadius: '10px',
+            padding: '8px 12px',
+          }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--ink-2)' }}>
+              Picking mode
+            </span>
+            <div className="occasion-chips" role="radiogroup" aria-label="Picking mode" style={{ gap: '6px' }}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={pickMode === 'anytime'}
+                className={`occasion-chip${pickMode === 'anytime' ? ' selected' : ''}`}
+                style={{ padding: '5px 12px', fontSize: '0.78rem' }}
+                onClick={() => actions.updatePickMode('anytime')}
+              >
+                Pick anytime
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={pickMode === 'turn'}
+                className={`occasion-chip${pickMode === 'turn' ? ' selected' : ''}`}
+                style={{ padding: '5px 12px', fontSize: '0.78rem' }}
+                onClick={() => actions.updatePickMode('turn')}
+              >
+                Live turns
+              </button>
+            </div>
+          </div>
+
           {myPlayer && (
             <label style={{
               display: 'flex',
@@ -456,7 +532,9 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
           borderRadius: '10px',
           border: '1px solid var(--frost-200)',
         }}>
-          Ready to play — waiting for host to start
+          {pickMode === 'anytime'
+            ? 'Pick anytime mode — waiting for host to start'
+            : 'Live turn-by-turn — waiting for host to start'}
         </div>
       )}
       {isHost && players.length < 2 && (

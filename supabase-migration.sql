@@ -119,3 +119,9 @@ DROP POLICY IF EXISTS "Anyone can delete empty rooms" ON rooms;
 CREATE POLICY "Anyone can delete empty rooms"
   ON rooms FOR DELETE
   USING (true);
+
+-- 11. Async / Anytime room mode & shuffled gift order
+--     pick_mode: 'turn' (live turn-by-turn) | 'anytime' (pick in any order)
+--     gift_order: shuffled JSON array of participant IDs mapping box #1..#N to gift owners
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS pick_mode TEXT DEFAULT 'turn';
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS gift_order JSONB DEFAULT NULL;

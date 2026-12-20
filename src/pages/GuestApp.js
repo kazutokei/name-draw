@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, ChevronDown, ShieldCheck, FileText, Sparkles } from 'lucide-react';
+import { Pencil, ChevronDown, ShieldCheck, FileText, Sparkles, ExternalLink, X } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
-import { showToast, showConfirm } from '../services/alertService';
-import { getGuestProfile, getProfileDaysLeft } from '../services/guestProfile';
+import { showToast, showConfirm, showError } from '../services/alertService';
+import { getGuestProfile, getProfileDaysLeft, isInAppBrowser } from '../services/guestProfile';
+import { joinRoomByCode, shuffleGiftOrder } from '../services/roomService';
 import { AVATARS } from '../assets/avatars';
 import ProfileSetup from '../components/ProfileSetup';
 import Home from '../components/Home';
@@ -37,17 +38,29 @@ function GuestApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [previewOccasion, setPreviewOccasion] = useState(DEFAULT_OCCASION);
   const [reduceMotion, setReduceMotion] = useState(getInitialReduceMotion);
+  const [showInAppBanner, setShowInAppBanner] = useState(() => isInAppBrowser());
+  const [inviteCode, setInviteCode] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('room');
+      if (code) {
+        window.history.replaceState({}, '', window.location.pathname);
+        return code.trim().toUpperCase().slice(0, 6);
+      }
+    } catch {}
+    return null;
+  });
 
   const [roomId, setRoomId] = useState(() => {
     try {
-      return sessionStorage.getItem('name_draw_room_id') || null;
+      return localStorage.getItem('name_draw_room_id') || null;
     } catch {
       return null;
     }
   });
   const [cachedOccasion, setCachedOccasion] = useState(() => {
     try {
-      return sessionStorage.getItem('name_draw_room_occasion') || null;
+      return localStorage.getItem('name_draw_room_occasion') || null;
     } catch {
       return null;
     }
@@ -59,18 +72,37 @@ function GuestApp() {
   const participantsRef = useRef([]);
   participantsRef.current = participants;
 
-  // --- PERSIST ACTIVE ROOM ACROSS NAVIGATION / REFRESH ---
+  // --- PERSIST ACTIVE ROOM ACROSS NAVIGATION / REFRESH / TAB CLOSE ---
   useEffect(() => {
     try {
       if (roomId) {
-        sessionStorage.setItem('name_draw_room_id', roomId);
+        localStorage.setItem('name_draw_room_id', roomId);
       } else {
-        sessionStorage.removeItem('name_draw_room_id');
-        sessionStorage.removeItem('name_draw_room_occasion');
+        localStorage.removeItem('name_draw_room_id');
+        localStorage.removeItem('name_draw_room_occasion');
         setCachedOccasion(null);
       }
     } catch {}
   }, [roomId]);
+
+  // --- AUTO-JOIN ROOM FROM SHAREABLE LINK (?room=CODE) ---
+  useEffect(() => {
+    if (!inviteCode || !guestProfile || editingProfile) return;
+
+    const code = inviteCode;
+    setInviteCode(null);
+    const avatarUrl = AVATARS.find(a => a.id === guestProfile.avatarId)?.url || '';
+
+    joinRoomByCode(code, guestProfile, avatarUrl).then(({ room, errorTitle, errorMessage }) => {
+      if (errorTitle) {
+        showError(errorTitle, errorMessage);
+        return;
+      }
+      if (room) {
+        setRoomId(room.id);
+      }
+    });
+  }, [inviteCode, guestProfile, editingProfile]);
 
   // --- CHECK PROFILE ON LOAD ---
   useEffect(() => {
@@ -273,8 +305,18 @@ function GuestApp() {
   // --- GAME ACTIONS ---
   const actions = {
     startGame: async () => {
-      await supabase.from('rooms').update({ is_started: true, reveal_phase: false }).eq('id', roomId);
+      const nextGiftOrder = shuffleGiftOrder(participants.map((p) => p.id));
+      await supabase
+        .from('rooms')
+        .update({ is_started: true, reveal_phase: false, gift_order: nextGiftOrder })
+        .eq('id', roomId);
       showToast('Game started', 'success');
+    },
+    updatePickMode: async (val) => {
+      const { error } = await supabase.from('rooms').update({ pick_mode: val }).eq('id', roomId);
+      if (error) {
+        return showToast('Could not update picking mode. Try again.', 'error');
+      }
     },
     updatePriceRule: async (val) => {
       await supabase.from('rooms').update({ price_rule: val }).eq('id', roomId);
@@ -289,9 +331,39 @@ function GuestApp() {
       await supabase.from('participants').update({ wishlist: val }).eq('id', myParticipant.id);
     },
     pickNumber: async (num) => {
-      const active = participants.find(p => p.picked_number === null);
-      if (active?.id !== myParticipant?.id) return showToast('Wait your turn', 'warning');
-      if (participants.some(p => p.picked_number === num)) return showToast('That number is already taken', 'error');
+      if (!myParticipant) return;
+      if (myParticipant.picked_number !== null) {
+        return showToast('You already picked a gift', 'info');
+      }
+      if (!isAnytime && activePlayer?.id !== myParticipant.id) {
+        return showToast('Wait your turn', 'warning');
+      }
+      if (participants.some((p) => p.picked_number === num)) {
+        return showToast('That number is already taken', 'error');
+      }
+
+      if (num === myBroughtGift) {
+        if (unpickedPlayers.length > 1) {
+          return showToast("You can't pick your own gift", 'warning');
+        }
+        // Final-player deadlock prevention: swap this last box with a random already-picked box
+        const currentOrder = giftOrder ? [...giftOrder] : participants.map((p) => p.id);
+        const pickedOthers = participants.filter((p) => p.id !== myParticipant.id && p.picked_number !== null);
+        if (pickedOthers.length > 0) {
+          const swapTarget = pickedOthers[Math.floor(Math.random() * pickedOthers.length)];
+          const otherIdx = swapTarget.picked_number - 1;
+          const ownIdx = num - 1;
+          [currentOrder[ownIdx], currentOrder[otherIdx]] = [currentOrder[otherIdx], currentOrder[ownIdx]];
+          const { error: swapError } = await supabase
+            .from('rooms')
+            .update({ gift_order: currentOrder })
+            .eq('id', roomId);
+          if (swapError) {
+            return showToast('Could not save your pick. Try again.', 'error');
+          }
+        }
+      }
+
       const { error } = await supabase
         .from('participants')
         .update({ picked_number: num })
@@ -320,7 +392,10 @@ function GuestApp() {
         'Reset'
       );
       if (confirmed) {
-        await supabase.from('rooms').update({ is_started: false, reveal_phase: false, price_rule: 'Open budget' }).eq('id', roomId);
+        await supabase
+          .from('rooms')
+          .update({ is_started: false, reveal_phase: false, price_rule: 'Open budget', gift_order: null })
+          .eq('id', roomId);
         await supabase.from('participants').update({ picked_number: null }).eq('room_id', roomId);
         showToast('Game reset', 'info');
       }
@@ -328,11 +403,23 @@ function GuestApp() {
   };
 
   // --- DERIVED STATE ---
-  const isHost        = roomData?.host_id === guestProfile?.id;
-  const activePlayer  = participants.find(p => p.picked_number === null);
-  const isMyTurn      = activePlayer?.id === myParticipant?.id;
-  const isGameOver    = participants.length > 0 && !activePlayer;
-  const myBroughtGift = myParticipant ? participants.findIndex(p => p.id === myParticipant.id) + 1 : -1;
+  const isHost          = roomData?.host_id === guestProfile?.id;
+  const pickMode        = roomData?.pick_mode || 'turn';
+  const isAnytime       = pickMode === 'anytime';
+  const giftOrder       = Array.isArray(roomData?.gift_order) && roomData.gift_order.length === participants.length
+    ? roomData.gift_order
+    : null;
+  const unpickedPlayers = participants.filter((p) => p.picked_number === null);
+  const activePlayer    = unpickedPlayers[0] || null;
+  const hasPicked       = Boolean(myParticipant && myParticipant.picked_number !== null);
+  const isMyTurn        = activePlayer?.id === myParticipant?.id;
+  const canPickNow      = Boolean(myParticipant && !hasPicked && (isAnytime || isMyTurn));
+  const isGameOver      = participants.length > 0 && unpickedPlayers.length === 0;
+  const myBroughtGift   = myParticipant
+    ? (giftOrder
+        ? giftOrder.findIndex((id) => String(id) === String(myParticipant.id)) + 1
+        : participants.findIndex((p) => p.id === myParticipant.id) + 1)
+    : -1;
 
   const currentAvatarUrl = guestProfile
     ? AVATARS.find(a => a.id === guestProfile.avatarId)?.url || ''
@@ -350,7 +437,7 @@ function GuestApp() {
     if (roomData?.occasion) {
       setCachedOccasion(roomData.occasion);
       try {
-        sessionStorage.setItem('name_draw_room_occasion', roomData.occasion);
+        localStorage.setItem('name_draw_room_occasion', roomData.occasion);
       } catch {}
     }
   }, [roomData?.occasion]);
@@ -553,6 +640,23 @@ function GuestApp() {
         </div>
       </nav>
 
+      {showInAppBanner && (
+        <div className="inapp-banner" role="note">
+          <div className="inapp-banner-content">
+            <ExternalLink size={15} strokeWidth={1.75} style={{ flexShrink: 0 }} />
+            <span>Opened in an in-app browser — tap <strong>⋯ → Open in browser</strong> so your spot stays saved.</span>
+          </div>
+          <button
+            type="button"
+            className="inapp-banner-close"
+            onClick={() => setShowInAppBanner(false)}
+            aria-label="Dismiss notice"
+          >
+            <X size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+      )}
+
       <div className={`main-content${roomData?.reveal_phase ? ' results-layout' : ''}`}>
         {/* 1. No profile → show setup */}
         {!guestProfile || editingProfile ? (
@@ -605,6 +709,7 @@ function GuestApp() {
                   myPlayer={myParticipant}
                   isHost={isHost}
                   hostCanViewMaster={!!roomData.host_can_view_master}
+                  pickMode={pickMode}
                   actions={actions}
                   priceRule={roomData.price_rule}
                 />
@@ -614,11 +719,16 @@ function GuestApp() {
                   myPlayer={myParticipant}
                   isHost={isHost}
                   hostCanViewMaster={!!roomData.host_can_view_master}
+                  pickMode={pickMode}
                   isGameOver={isGameOver}
                   isRevealed={roomData.reveal_phase}
                   activePlayer={activePlayer}
                   isMyTurn={isMyTurn}
+                  canPickNow={canPickNow}
+                  hasPicked={hasPicked}
+                  unpickedPlayers={unpickedPlayers}
                   myBroughtGift={myBroughtGift}
+                  giftOrder={giftOrder}
                   actions={actions}
                 />
               )}

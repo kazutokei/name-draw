@@ -5,9 +5,26 @@ import HostControls from './HostControls';
 import GiftGrid from './GiftGrid';
 import ResultsView from './ResultsView';
 
-function GameArea({ players, myPlayer, isHost, hostCanViewMaster = false, isGameOver, isRevealed, activePlayer, isMyTurn, myBroughtGift, actions }) {
+function GameArea({
+  players,
+  myPlayer,
+  isHost,
+  hostCanViewMaster = false,
+  pickMode = 'turn',
+  isGameOver,
+  isRevealed,
+  activePlayer,
+  isMyTurn,
+  canPickNow = isMyTurn,
+  hasPicked = false,
+  unpickedPlayers = [],
+  myBroughtGift,
+  giftOrder = null,
+  actions,
+}) {
   const showResults = isGameOver || isRevealed;
   const [showMasterList, setShowMasterList] = useState(false);
+  const pickedCount = Math.max(0, players.length - unpickedPlayers.length);
 
   useEffect(() => {
     if (myPlayer) {
@@ -22,6 +39,14 @@ function GameArea({ players, myPlayer, isHost, hostCanViewMaster = false, isGame
           <h2 style={{ margin: 0, color: 'var(--red)', fontWeight: 600 }}>
             {isRevealed ? APP_TEXT.resultsTitle : APP_TEXT.revealTitle}
           </h2>
+        ) : pickMode === 'anytime' ? (
+          !myPlayer ? (
+            <h2 style={{ margin: 0, color: 'var(--ink-2)', fontWeight: 500 }}>Picking is open</h2>
+          ) : hasPicked ? (
+            <h2 style={{ margin: 0, color: 'var(--night-700)', fontWeight: 600 }}>You picked #{myPlayer.picked_number}</h2>
+          ) : (
+            <h2 style={{ margin: 0, color: 'var(--night-700)', fontWeight: 600 }}>Pick any available gift</h2>
+          )
         ) : activePlayer ? (
           isMyTurn ? (
             <h2 style={{ margin: 0, color: 'var(--night-700)', fontWeight: 600 }}>Your turn</h2>
@@ -30,6 +55,19 @@ function GameArea({ players, myPlayer, isHost, hostCanViewMaster = false, isGame
           )
         ) : null}
       </div>
+
+      {!showResults && pickMode === 'anytime' && players.length > 0 && (
+        <div className="pick-progress-card">
+          <div className="pick-progress-count">
+            {pickedCount} of {players.length} picked
+          </div>
+          {unpickedPlayers.length > 0 && (
+            <div className="pick-progress-pending">
+              Still waiting on: {unpickedPlayers.map((p) => p.name).join(', ')}
+            </div>
+          )}
+        </div>
+      )}
 
       {!isHost && hostCanViewMaster && (
         <div style={{
@@ -69,12 +107,14 @@ function GameArea({ players, myPlayer, isHost, hostCanViewMaster = false, isGame
           isHost={isHost}
           showMasterList={!myPlayer ? true : (isHost && hostCanViewMaster ? showMasterList : false)}
           isRevealed={isRevealed}
+          giftOrder={giftOrder}
         />
       ) : (
         <GiftGrid
           players={players}
           myPlayer={myPlayer}
-          isMyTurn={isMyTurn}
+          canPickNow={canPickNow}
+          remainingCount={unpickedPlayers.length}
           myBroughtGift={myBroughtGift}
           onPick={actions.pickNumber}
         />

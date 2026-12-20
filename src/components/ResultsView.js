@@ -1,14 +1,22 @@
 import React from 'react';
 import { APP_TEXT } from '../config';
 
-function ResultsView({ players, myPlayer, isHost = false, showMasterList, isRevealed }) {
+function ResultsView({ players, myPlayer, isHost = false, showMasterList, isRevealed, giftOrder = null }) {
+  const getGifterForNumber = (num) => {
+    if (!num) return null;
+    if (Array.isArray(giftOrder) && giftOrder[num - 1] !== undefined) {
+      return players.find((p) => String(p.id) === String(giftOrder[num - 1])) || null;
+    }
+    return players[num - 1] || null;
+  };
+
   // 1. MASTER LIST (Host / Spectator Mode)
   if (showMasterList) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {players.map((p) => {
           const giftNumber = p.picked_number;
-          const gifter = giftNumber ? players[giftNumber - 1] : null;
+          const gifter = getGifterForNumber(giftNumber);
           return (
             <div key={p.id} style={{
               background: 'var(--frost-50)',
@@ -49,7 +57,7 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
   }
 
   // 3. REVEALED PHASE
-  const myGiftPerson = myPlayer?.picked_number ? players[myPlayer.picked_number - 1] : null;
+  const myGiftPerson = getGifterForNumber(myPlayer?.picked_number);
 
   return (
     <div>
