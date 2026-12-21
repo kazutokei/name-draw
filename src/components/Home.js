@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { supabase, generateRoomCode } from '../services/supabaseClient';
-import { joinRoomByCode } from '../services/roomService';
+import { createRoom, joinRoomByCode } from '../services/roomService';
 import { showError } from '../services/alertService';
 import { AVATARS } from '../assets/avatars';
 import { OCCASIONS, suggestedName } from '../themes';
@@ -14,7 +13,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   const [joinError, setJoinError] = useState('');
   const [nameError, setNameError] = useState('');
 
-  const { id: guestId, name: displayName, avatarId } = guestProfile;
+  const { name: displayName, avatarId } = guestProfile;
   const avatarUrl = AVATARS.find(a => a.id === avatarId)?.url || '';
 
   const handlePickOccasion = (id) => {
@@ -29,43 +28,20 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
 
     setPendingAction('create');
 
-    let room = null;
-    let roomError = null;
-
-    // Retry on rare 6-char room code collision (Postgres 23505)
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const newCode = generateRoomCode();
-      ({ data: room, error: roomError } = await supabase
-        .from('rooms')
-        .insert([{ code: newCode, host_id: guestId, occasion, occasion_name: cleanName, pick_mode: pickMode }])
-        .select()
-        .single());
-
-      if (!roomError || roomError.code !== '23505') break;
-    }
-
-    if (roomError) {
-      setPendingAction(null);
-      return showError('Error creating room', roomError.message);
-    }
-
-    if (joinAsPlayer) {
-      const { error: partError } = await supabase
-        .from('participants')
-        .insert([{
-          room_id: room.id,
-          guest_id: guestId,
-          name: displayName,
-          avatar_url: avatarUrl,
-        }]);
-
-      if (partError) {
-        setPendingAction(null);
-        return showError('Error joining room', partError.message);
-      }
-    }
+    const { room, errorTitle, errorMessage } = await createRoom({
+      occasion,
+      occasionName: cleanName,
+      pickMode,
+      joinAsPlayer,
+      name: displayName,
+      avatarUrl,
+    });
 
     setPendingAction(null);
+    if (errorTitle) {
+      return showError(errorTitle, errorMessage);
+    }
+
     onJoinRoom(room.id);
   };
 

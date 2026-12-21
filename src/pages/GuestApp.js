@@ -3,8 +3,21 @@ import { Link } from 'react-router-dom';
 import { Pencil, ChevronDown, ShieldCheck, FileText, Sparkles, ExternalLink, X } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { showToast, showConfirm, showError } from '../services/alertService';
-import { getGuestProfile, getProfileDaysLeft, isInAppBrowser } from '../services/guestProfile';
-import { joinRoomByCode, shuffleGiftOrder } from '../services/roomService';
+import { getGuestProfile, getProfileDaysLeft, isInAppBrowser, ensureAuthSession, syncProfileAuthId } from '../services/guestProfile';
+import {
+  joinRoomByCode,
+  updateRoomSettings,
+  saveWishlist as saveWishlistRpc,
+  getMyWishlist,
+  updateMyProfileInRoom,
+  startGame as startGameRpc,
+  getMyGiftNumber,
+  pickGift as pickGiftRpc,
+  revealRoom,
+  getRoomResults,
+  resetGame as resetGameRpc,
+  leaveRoom as leaveRoomRpc,
+} from '../services/roomService';
 import { AVATARS } from '../assets/avatars';
 import ProfileSetup from '../components/ProfileSetup';
 import Home from '../components/Home';
@@ -33,6 +46,7 @@ function getInitialReduceMotion() {
 
 function GuestApp() {
   const [guestProfile, setGuestProfile] = useState(null);
+  const [authUserId, setAuthUserId] = useState(null);
   const [profileChecked, setProfileChecked] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,6 +81,9 @@ function GuestApp() {
   });
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
+  const [myBroughtGift, setMyBroughtGift] = useState(-1);
+  const [mySavedWishlist, setMySavedWishlist] = useState('');
+  const [roomResults, setRoomResults] = useState(null);
 
   const menuRef = useRef(null);
   const participantsRef = useRef([]);
@@ -87,7 +104,7 @@ function GuestApp() {
 
   // --- AUTO-JOIN ROOM FROM SHAREABLE LINK (?room=CODE) ---
   useEffect(() => {
-    if (!inviteCode || !guestProfile || editingProfile) return;
+    if (!inviteCode || !guestProfile || !authUserId || editingProfile) return;
 
     const code = inviteCode;
     setInviteCode(null);
@@ -102,13 +119,28 @@ function GuestApp() {
         setRoomId(room.id);
       }
     });
-  }, [inviteCode, guestProfile, editingProfile]);
+  }, [inviteCode, guestProfile, authUserId, editingProfile]);
 
-  // --- CHECK PROFILE ON LOAD ---
+  // --- INITIALIZE ANONYMOUS AUTH SESSION & PROFILE ON LOAD ---
   useEffect(() => {
-    const profile = getGuestProfile();
-    setGuestProfile(profile);
-    setProfileChecked(true);
+    let active = true;
+    (async () => {
+      const { userId, error } = await ensureAuthSession();
+      if (!active) return;
+
+      if (error || !userId) {
+        showToast('Could not start a guest session. Please refresh.', 'error');
+        setGuestProfile(getGuestProfile());
+        setProfileChecked(true);
+        return;
+      }
+
+      setAuthUserId(userId);
+      const profile = syncProfileAuthId(userId) || getGuestProfile();
+      setGuestProfile(profile);
+      setProfileChecked(true);
+    })();
+    return () => { active = false; };
   }, []);
 
   // --- CLOSE PROFILE MENU ON OUTSIDE CLICK ---
@@ -124,7 +156,7 @@ function GuestApp() {
 
   // --- ROOM LISTENER ---
   useEffect(() => {
-    if (!roomId || !guestProfile) return;
+    if (!roomId || !guestProfile || !authUserId) return;
 
     fetchRoomData();
 
@@ -230,6 +262,9 @@ function GuestApp() {
     setRoomId(null);
     setRoomData(null);
     setParticipants([]);
+    setMyBroughtGift(-1);
+    setMySavedWishlist('');
+    setRoomResults(null);
   };
 
   const handleLeaveRoom = async () => {
@@ -245,11 +280,6 @@ function GuestApp() {
           'Leave'
         );
         if (!ok) return;
-
-        await supabase.from('rooms').update({ host_id: nextHost.guest_id }).eq('id', roomId);
-        if (!roomData?.is_started && myParticipant) {
-          await supabase.from('participants').delete().eq('id', myParticipant.id);
-        }
       } else {
         const ok = await showConfirm(
           'Leave room?',
@@ -257,9 +287,10 @@ function GuestApp() {
           'Leave & close'
         );
         if (!ok) return;
-
-        await supabase.from('participants').delete().eq('room_id', roomId);
-        await supabase.from('rooms').delete().eq('id', roomId);
+      }
+      const { error } = await leaveRoomRpc(roomId);
+      if (error) {
+        return showToast('Could not leave room. Try again.', 'error');
       }
       clearLocalRoom();
       return;
@@ -272,10 +303,12 @@ function GuestApp() {
         'Leave'
       );
       if (!ok) return;
-    } else if (myParticipant) {
-      await supabase.from('participants').delete().eq('id', myParticipant.id);
     }
 
+    const { error } = await leaveRoomRpc(roomId);
+    if (error) {
+      return showToast('Could not leave room. Try again.', 'error');
+    }
     clearLocalRoom();
   };
 
@@ -292,88 +325,56 @@ function GuestApp() {
     setEditingProfile(false);
 
     // Keep active room participant row in sync if already joined
-    if (myParticipant) {
+    if (myParticipant && roomId) {
       const avatarUrl = AVATARS.find(a => a.id === profile.avatarId)?.url || '';
-      await supabase
-        .from('participants')
-        .update({ name: profile.name, avatar_url: avatarUrl })
-        .eq('id', myParticipant.id);
+      const { error } = await updateMyProfileInRoom(roomId, profile.name, avatarUrl);
+      if (error) {
+        return showToast('Could not update profile in room.', 'error');
+      }
       showToast('Profile updated', 'success');
     }
   };
 
-  // --- GAME ACTIONS ---
+  // --- GAME ACTIONS (all enforced server-side via Postgres RPCs) ---
   const actions = {
     startGame: async () => {
-      const nextGiftOrder = shuffleGiftOrder(participants.map((p) => p.id));
-      await supabase
-        .from('rooms')
-        .update({ is_started: true, reveal_phase: false, gift_order: nextGiftOrder })
-        .eq('id', roomId);
+      const { error } = await startGameRpc(roomId);
+      if (error) {
+        return showToast(error.message || 'Could not start game.', 'error');
+      }
       showToast('Game started', 'success');
     },
     updatePickMode: async (val) => {
-      const { error } = await supabase.from('rooms').update({ pick_mode: val }).eq('id', roomId);
+      const { error } = await updateRoomSettings(roomId, { pickMode: val });
       if (error) {
         return showToast('Could not update picking mode. Try again.', 'error');
       }
     },
     updatePriceRule: async (val) => {
-      await supabase.from('rooms').update({ price_rule: val }).eq('id', roomId);
+      const { error } = await updateRoomSettings(roomId, { priceRule: val });
+      if (error) {
+        return showToast('Could not update budget. Try again.', 'error');
+      }
     },
     toggleHostMaster: async (val) => {
-      const { error } = await supabase.from('rooms').update({ host_can_view_master: val }).eq('id', roomId);
+      const { error } = await updateRoomSettings(roomId, { hostCanViewMaster: val });
       if (error) {
         return showToast('Could not update this setting. Try again.', 'error');
       }
     },
     saveWishlist: async (val) => {
-      await supabase.from('participants').update({ wishlist: val }).eq('id', myParticipant.id);
+      const { error } = await saveWishlistRpc(roomId, val);
+      if (error) {
+        return showToast('Could not save wishlist. Try again.', 'error');
+      }
+      setMySavedWishlist(val);
     },
     pickNumber: async (num) => {
       if (!myParticipant) return;
-      if (myParticipant.picked_number !== null) {
-        return showToast('You already picked a gift', 'info');
-      }
-      if (!isAnytime && activePlayer?.id !== myParticipant.id) {
-        return showToast('Wait your turn', 'warning');
-      }
-      if (participants.some((p) => p.picked_number === num)) {
-        return showToast('That number is already taken', 'error');
-      }
-
-      if (num === myBroughtGift) {
-        if (unpickedPlayers.length > 1) {
-          return showToast("You can't pick your own gift", 'warning');
-        }
-        // Final-player deadlock prevention: swap this last box with a random already-picked box
-        const currentOrder = giftOrder ? [...giftOrder] : participants.map((p) => p.id);
-        const pickedOthers = participants.filter((p) => p.id !== myParticipant.id && p.picked_number !== null);
-        if (pickedOthers.length > 0) {
-          const swapTarget = pickedOthers[Math.floor(Math.random() * pickedOthers.length)];
-          const otherIdx = swapTarget.picked_number - 1;
-          const ownIdx = num - 1;
-          [currentOrder[ownIdx], currentOrder[otherIdx]] = [currentOrder[otherIdx], currentOrder[ownIdx]];
-          const { error: swapError } = await supabase
-            .from('rooms')
-            .update({ gift_order: currentOrder })
-            .eq('id', roomId);
-          if (swapError) {
-            return showToast('Could not save your pick. Try again.', 'error');
-          }
-        }
-      }
-
-      const { error } = await supabase
-        .from('participants')
-        .update({ picked_number: num })
-        .eq('id', myParticipant.id);
+      const { error, errorTitle } = await pickGiftRpc(roomId, num);
       if (error) {
-        if (error.code === '23505') {
-          fetchParticipants();
-          return showToast('That number was just taken', 'error');
-        }
-        return showToast('Could not save your pick. Try again.', 'error');
+        fetchParticipants();
+        return showToast(errorTitle || 'Could not save your pick. Try again.', 'warning');
       }
     },
     revealAll: async () => {
@@ -382,7 +383,10 @@ function GuestApp() {
         'This will show everyone who got who. There is no going back.'
       );
       if (confirmed) {
-        await supabase.from('rooms').update({ reveal_phase: true }).eq('id', roomId);
+        const { error } = await revealRoom(roomId);
+        if (error) {
+          return showToast('Could not reveal results. Try again.', 'error');
+        }
       }
     },
     resetGame: async () => {
@@ -392,11 +396,12 @@ function GuestApp() {
         'Reset'
       );
       if (confirmed) {
-        await supabase
-          .from('rooms')
-          .update({ is_started: false, reveal_phase: false, price_rule: 'Open budget', gift_order: null })
-          .eq('id', roomId);
-        await supabase.from('participants').update({ picked_number: null }).eq('room_id', roomId);
+        const { error } = await resetGameRpc(roomId);
+        if (error) {
+          return showToast('Could not reset game. Try again.', 'error');
+        }
+        setMyBroughtGift(-1);
+        setRoomResults(null);
         showToast('Game reset', 'info');
       }
     },
@@ -406,20 +411,48 @@ function GuestApp() {
   const isHost          = roomData?.host_id === guestProfile?.id;
   const pickMode        = roomData?.pick_mode || 'turn';
   const isAnytime       = pickMode === 'anytime';
-  const giftOrder       = Array.isArray(roomData?.gift_order) && roomData.gift_order.length === participants.length
-    ? roomData.gift_order
-    : null;
   const unpickedPlayers = participants.filter((p) => p.picked_number === null);
   const activePlayer    = unpickedPlayers[0] || null;
   const hasPicked       = Boolean(myParticipant && myParticipant.picked_number !== null);
   const isMyTurn        = activePlayer?.id === myParticipant?.id;
   const canPickNow      = Boolean(myParticipant && !hasPicked && (isAnytime || isMyTurn));
   const isGameOver      = participants.length > 0 && unpickedPlayers.length === 0;
-  const myBroughtGift   = myParticipant
-    ? (giftOrder
-        ? giftOrder.findIndex((id) => String(id) === String(myParticipant.id)) + 1
-        : participants.findIndex((p) => p.id === myParticipant.id) + 1)
-    : -1;
+
+  // Fetch caller's saved wishlist while in the lobby
+  useEffect(() => {
+    if (!roomId || !myParticipant || roomData?.is_started) return;
+    let active = true;
+    getMyWishlist(roomId).then((wl) => {
+      if (active) setMySavedWishlist(wl);
+    });
+    return () => { active = false; };
+  }, [roomId, myParticipant?.id, roomData?.is_started]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fetch caller's own gift box number from server-side room_secrets once started
+  useEffect(() => {
+    if (!roomId || !roomData?.is_started || !myParticipant) {
+      setMyBroughtGift(-1);
+      return;
+    }
+    let active = true;
+    getMyGiftNumber(roomId).then((num) => {
+      if (active) setMyBroughtGift(num);
+    });
+    return () => { active = false; };
+  }, [roomId, roomData?.is_started, myParticipant?.id, unpickedPlayers.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fetch revealed match / authorized master list from server-side RPC
+  useEffect(() => {
+    if (!roomId || (!isGameOver && !roomData?.reveal_phase)) {
+      setRoomResults(null);
+      return;
+    }
+    let active = true;
+    getRoomResults(roomId).then((res) => {
+      if (active) setRoomResults(res);
+    });
+    return () => { active = false; };
+  }, [roomId, isGameOver, roomData?.reveal_phase, roomData?.host_id]);
 
   const currentAvatarUrl = guestProfile
     ? AVATARS.find(a => a.id === guestProfile.avatarId)?.url || ''
@@ -664,6 +697,7 @@ function GuestApp() {
             <div className="text-section">
               <ProfileSetup
                 existingProfile={editingProfile ? guestProfile : null}
+                authUserId={authUserId}
                 onComplete={handleProfileComplete}
                 onCancel={() => setEditingProfile(false)}
               />
@@ -710,6 +744,7 @@ function GuestApp() {
                   isHost={isHost}
                   hostCanViewMaster={!!roomData.host_can_view_master}
                   pickMode={pickMode}
+                  savedWishlist={mySavedWishlist}
                   actions={actions}
                   priceRule={roomData.price_rule}
                 />
@@ -728,7 +763,7 @@ function GuestApp() {
                   hasPicked={hasPicked}
                   unpickedPlayers={unpickedPlayers}
                   myBroughtGift={myBroughtGift}
-                  giftOrder={giftOrder}
+                  roomResults={roomResults}
                   actions={actions}
                 />
               )}

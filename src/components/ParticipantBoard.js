@@ -23,7 +23,7 @@ function Seat({ player, isMe, style }) {
       className="participant-bauble"
       data-name={`${player.name}${isMe ? ' (You)' : ''}`}
       tabIndex={0}
-      aria-label={`${player.name}${isMe ? ', you' : ''}${player.wishlist ? ', wishlist saved' : ''}`}
+      aria-label={`${player.name}${isMe ? ', you' : ''}${(player.has_wishlist || player.wishlist) ? ', wishlist saved' : ''}`}
       style={{ position: 'absolute', transform: 'translate(-50%, -50%)', ...style }}
     >
       <div style={{

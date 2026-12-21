@@ -1,10 +1,44 @@
 // Guest Profile Service
-// Stores guest identity in localStorage with a 7-day expiry.
-// No login required — guests are identified by a random UUID.
+// Stores guest display profile in localStorage with a 7-day expiry.
+// Identity is backed by Supabase Anonymous Auth (no email/password required).
+
+import { supabase } from './supabaseClient';
 
 const PROFILE_KEY = 'xmas_guest_profile';
 const DEVICE_ID_KEY = 'name_draw_device_id';
 const EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+
+/**
+ * Ensures the browser has a valid Supabase Anonymous Auth session.
+ * Returns { userId, error }.
+ */
+export const ensureAuthSession = async () => {
+  try {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) return { userId: null, error: sessionError };
+    if (session?.user?.id) return { userId: session.user.id, error: null };
+
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) return { userId: null, error };
+    return { userId: data?.user?.id || null, error: null };
+  } catch (error) {
+    return { userId: null, error };
+  }
+};
+
+/**
+ * Keeps an existing localStorage profile's ID aligned with the signed-in auth.uid().
+ */
+export const syncProfileAuthId = (authUserId) => {
+  if (!authUserId) return getGuestProfile();
+  const existing = getGuestProfile();
+  if (!existing) return null;
+  if (existing.id === authUserId) return existing;
+
+  const updated = { ...existing, id: authUserId };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
+  return updated;
+};
 
 /**
  * Returns the persistent per-device ID (one device = one guest account).
@@ -47,10 +81,10 @@ export const getGuestProfile = () => {
  * Creates and saves a new guest profile.
  * Generates a random UUID as the guest's permanent ID.
  */
-export const saveGuestProfile = (name, avatarId) => {
+export const saveGuestProfile = (name, avatarId, authUserId = null) => {
   const existing = getGuestProfile();
   const profile = {
-    id: existing?.id || getOrCreateDeviceId(),
+    id: authUserId || existing?.id || getOrCreateDeviceId(),
     name: name.trim(),
     avatarId,
     createdAt: Date.now(),

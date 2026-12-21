@@ -1,41 +1,38 @@
 import React from 'react';
 import { APP_TEXT } from '../config';
 
-function ResultsView({ players, myPlayer, isHost = false, showMasterList, isRevealed, giftOrder = null }) {
-  const getGifterForNumber = (num) => {
-    if (!num) return null;
-    if (Array.isArray(giftOrder) && giftOrder[num - 1] !== undefined) {
-      return players.find((p) => String(p.id) === String(giftOrder[num - 1])) || null;
-    }
-    return players[num - 1] || null;
-  };
-
+function ResultsView({ players, myPlayer, isHost = false, showMasterList, isRevealed, roomResults = null }) {
   // 1. MASTER LIST (Host / Spectator Mode)
   if (showMasterList) {
+    const list = Array.isArray(roomResults?.master_list) ? roomResults.master_list : null;
+    if (!list) {
+      return (
+        <div style={{ padding: '24px 0', color: 'var(--ink-2)', fontSize: '0.9rem' }}>
+          Loading master list...
+        </div>
+      );
+    }
+
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {players.map((p) => {
-          const giftNumber = p.picked_number;
-          const gifter = getGifterForNumber(giftNumber);
-          return (
-            <div key={p.id} style={{
-              background: 'var(--frost-50)',
-              padding: '16px 20px',
-              borderRadius: '12px',
-              textAlign: 'left',
-              border: '1px solid var(--frost-200)',
-            }}>
-              <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--ink)', marginBottom: '4px' }}>
-                {p.name}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-                <span style={{ color: 'var(--ink-2)', fontSize: '0.875rem' }}>Gets gift from</span>
-                <span className="result-name" style={{ fontWeight: 600, color: 'var(--red)', textAlign: 'right' }}>{gifter ? gifter.name : 'Pending'}</span>
-              </div>
+        {list.map((row) => (
+          <div key={row.id} style={{
+            background: 'var(--frost-50)',
+            padding: '16px 20px',
+            borderRadius: '12px',
+            textAlign: 'left',
+            border: '1px solid var(--frost-200)',
+          }}>
+            <div className="result-name" style={{ fontWeight: 600, fontSize: '1rem', color: 'var(--ink)', marginBottom: '4px' }}>
+              {row.name}
             </div>
-          );
-        })}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <span style={{ color: 'var(--ink-2)', fontSize: '0.875rem' }}>Gets gift from</span>
+              <span className="result-name" style={{ fontWeight: 600, color: 'var(--red)', textAlign: 'right' }}>{row.gifter_name || 'Pending'}</span>
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
@@ -57,7 +54,7 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
   }
 
   // 3. REVEALED PHASE
-  const myGiftPerson = getGifterForNumber(myPlayer?.picked_number);
+  const myGiftPerson = roomResults?.my_match || null;
 
   return (
     <div>

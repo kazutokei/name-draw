@@ -1,7 +1,51 @@
 import { supabase } from './supabaseClient';
 
+const mapRpcError = (error, fallbackTitle = 'Something went wrong') => {
+  const msg = String(error?.message || '');
+  if (msg.includes('RATE_LIMITED')) {
+    return {
+      errorTitle: 'Too many requests',
+      errorMessage: 'Please wait a few minutes and try again.',
+    };
+  }
+  if (msg.includes('ROOM_NOT_FOUND')) {
+    return {
+      errorTitle: 'Room not found',
+      errorMessage: 'Check the code and try again.',
+    };
+  }
+  if (msg.includes('GAME_ALREADY_STARTED')) {
+    return {
+      errorTitle: 'Game already started',
+      errorMessage: 'Ask the host to reset the lobby if you still need to join.',
+    };
+  }
+  if (msg.includes('ROOM_FULL')) {
+    return {
+      errorTitle: 'Room is full',
+      errorMessage: 'This room has reached the maximum of 100 participants.',
+    };
+  }
+  if (msg.includes('NOT_YOUR_TURN')) {
+    return { errorTitle: 'Wait your turn', errorMessage: 'Wait your turn' };
+  }
+  if (msg.includes('NUMBER_TAKEN')) {
+    return { errorTitle: 'That number was just taken', errorMessage: 'That number was just taken' };
+  }
+  if (msg.includes('OWN_GIFT')) {
+    return { errorTitle: "You can't pick your own gift", errorMessage: "You can't pick your own gift" };
+  }
+  if (msg.includes('ALREADY_PICKED')) {
+    return { errorTitle: 'You already picked a gift', errorMessage: 'You already picked a gift' };
+  }
+  return {
+    errorTitle: fallbackTitle,
+    errorMessage: msg || 'Please try again.',
+  };
+};
+
 /**
- * Fisher-Yates shuffle returning a new array copy of participant IDs.
+ * Fisher-Yates shuffle helper (kept for compatibility / tests).
  */
 export const shuffleGiftOrder = (participantIds) => {
   const arr = [...participantIds];
@@ -12,54 +56,107 @@ export const shuffleGiftOrder = (participantIds) => {
   return arr;
 };
 
-/**
- * Looks up a room by its 6-character code and joins the guest as a participant
- * (unless they are already in the room or are the room's host).
- */
+export const createRoom = async ({ occasion, occasionName, pickMode, joinAsPlayer, name, avatarUrl }) => {
+  const { data, error } = await supabase.rpc('create_room', {
+    p_occasion: occasion,
+    p_occasion_name: occasionName,
+    p_pick_mode: pickMode,
+    p_join_as_player: joinAsPlayer,
+    p_name: name || '',
+    p_avatar_url: avatarUrl || '',
+  });
+  if (error) return mapRpcError(error, 'Error creating room');
+  return { room: data };
+};
+
 export const joinRoomByCode = async (rawCode, guestProfile, avatarUrl) => {
   const code = String(rawCode || '').trim().toUpperCase();
   if (!code) {
     return { errorTitle: 'Room not found', errorMessage: 'Check the code and try again.' };
   }
 
-  const { data: room, error: findError } = await supabase
-    .from('rooms')
-    .select('*')
-    .eq('code', code)
-    .single();
+  const { data, error } = await supabase.rpc('join_room_by_code', {
+    p_code: code,
+    p_name: guestProfile?.name || '',
+    p_avatar_url: avatarUrl || '',
+  });
 
-  if (findError || !room) {
-    return { errorTitle: 'Room not found', errorMessage: 'Check the code and try again.' };
-  }
+  if (error) return mapRpcError(error, 'Join failed');
+  return { room: data };
+};
 
-  const { data: existing } = await supabase
-    .from('participants')
-    .select('*')
-    .eq('room_id', room.id)
-    .eq('guest_id', guestProfile.id)
-    .maybeSingle();
+export const updateRoomSettings = async (roomId, { priceRule = null, pickMode = null, hostCanViewMaster = null }) => {
+  const { error } = await supabase.rpc('update_room_settings', {
+    p_room_id: roomId,
+    p_price_rule: priceRule,
+    p_pick_mode: pickMode,
+    p_host_can_view_master: hostCanViewMaster,
+  });
+  return { error };
+};
 
-  if (!existing && room.host_id !== guestProfile.id) {
-    if (room.is_started) {
-      return {
-        errorTitle: 'Game already started',
-        errorMessage: 'Ask the host to reset the lobby if you still need to join.',
-      };
-    }
+export const saveWishlist = async (roomId, wishlist) => {
+  const { error } = await supabase.rpc('save_wishlist', {
+    p_room_id: roomId,
+    p_wishlist: wishlist,
+  });
+  return { error };
+};
 
-    const { error: joinError } = await supabase
-      .from('participants')
-      .insert([{
-        room_id: room.id,
-        guest_id: guestProfile.id,
-        name: guestProfile.name,
-        avatar_url: avatarUrl,
-      }]);
+export const getMyWishlist = async (roomId) => {
+  const { data, error } = await supabase.rpc('get_my_wishlist', {
+    p_room_id: roomId,
+  });
+  if (error) return '';
+  return data || '';
+};
 
-    if (joinError && joinError.code !== '23505') {
-      return { errorTitle: 'Join failed', errorMessage: joinError.message };
-    }
-  }
+export const updateMyProfileInRoom = async (roomId, name, avatarUrl) => {
+  const { error } = await supabase.rpc('update_my_profile_in_room', {
+    p_room_id: roomId,
+    p_name: name,
+    p_avatar_url: avatarUrl || '',
+  });
+  return { error };
+};
 
-  return { room };
+export const startGame = async (roomId) => {
+  const { error } = await supabase.rpc('start_game', { p_room_id: roomId });
+  return { error };
+};
+
+export const getMyGiftNumber = async (roomId) => {
+  const { data, error } = await supabase.rpc('get_my_gift_number', { p_room_id: roomId });
+  if (error || typeof data !== 'number') return -1;
+  return data;
+};
+
+export const pickGift = async (roomId, number) => {
+  const { error } = await supabase.rpc('pick_gift', {
+    p_room_id: roomId,
+    p_number: number,
+  });
+  if (error) return { error, ...mapRpcError(error, 'Could not save your pick. Try again.') };
+  return { error: null };
+};
+
+export const revealRoom = async (roomId) => {
+  const { error } = await supabase.rpc('reveal_room', { p_room_id: roomId });
+  return { error };
+};
+
+export const getRoomResults = async (roomId) => {
+  const { data, error } = await supabase.rpc('get_room_results', { p_room_id: roomId });
+  if (error) return null;
+  return data || null;
+};
+
+export const resetGame = async (roomId) => {
+  const { error } = await supabase.rpc('reset_game', { p_room_id: roomId });
+  return { error };
+};
+
+export const leaveRoom = async (roomId) => {
+  const { error } = await supabase.rpc('leave_room', { p_room_id: roomId });
+  return { error };
 };

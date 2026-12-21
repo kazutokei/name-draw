@@ -146,7 +146,7 @@ function ParticipantTree({ players = [], myPlayer }) {
               className="participant-bauble"
               data-name={`${p.name}${isMe ? ' (You)' : ''}`}
               tabIndex={0}
-              aria-label={`${p.name}${isMe ? ', you' : ''}${p.wishlist ? ', wishlist saved' : ''}`}
+              aria-label={`${p.name}${isMe ? ', you' : ''}${(p.has_wishlist || p.wishlist) ? ', wishlist saved' : ''}`}
               style={{
                 position: 'absolute',
                 left: `${slot.x}%`,

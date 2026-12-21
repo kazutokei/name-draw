@@ -9,7 +9,7 @@ const canAutofocus = typeof window !== 'undefined'
   && typeof window.matchMedia === 'function'
   && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-function ProfileSetup({ existingProfile, onComplete, onCancel }) {
+function ProfileSetup({ existingProfile, authUserId = null, onComplete, onCancel }) {
   const [name, setName]         = useState(existingProfile?.name || '');
   const [avatarId, setAvatarId] = useState(existingProfile?.avatarId || 1);
   const [error, setError]       = useState('');
@@ -22,7 +22,7 @@ function ProfileSetup({ existingProfile, onComplete, onCancel }) {
     }
     const profile = existingProfile
       ? updateGuestProfile(name, avatarId)
-      : saveGuestProfile(name, avatarId);
+      : saveGuestProfile(name, avatarId, authUserId);
     onComplete(profile);
   };
 

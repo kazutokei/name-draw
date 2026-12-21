@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Copy, Check, Link2, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
 
-function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, pickMode = 'turn', actions, priceRule }) {
+function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, pickMode = 'turn', savedWishlist = '', actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
   const [editingBudget, setEditingBudget] = useState(false);
-  const [myWishlist, setMyWishlist] = useState(myPlayer?.wishlist || '');
+  const [myWishlist, setMyWishlist] = useState(savedWishlist || myPlayer?.wishlist || '');
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [budgetError, setBudgetError] = useState('');
+
+  useEffect(() => {
+    setMyWishlist(savedWishlist || '');
+  }, [savedWishlist]);
 
   const handleCopyCode = () => {
     if (navigator.clipboard) {

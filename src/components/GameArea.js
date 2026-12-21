@@ -19,7 +19,7 @@ function GameArea({
   hasPicked = false,
   unpickedPlayers = [],
   myBroughtGift,
-  giftOrder = null,
+  roomResults = null,
   actions,
 }) {
   const showResults = isGameOver || isRevealed;
@@ -107,7 +107,7 @@ function GameArea({
           isHost={isHost}
           showMasterList={!myPlayer ? true : (isHost && hostCanViewMaster ? showMasterList : false)}
           isRevealed={isRevealed}
-          giftOrder={giftOrder}
+          roomResults={roomResults}
         />
       ) : (
         <GiftGrid
