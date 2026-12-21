@@ -224,7 +224,7 @@ BEGIN
     ALTER TABLE public.participants ADD CONSTRAINT participants_name_len_chk CHECK (char_length(trim(name)) BETWEEN 1 AND 40) NOT VALID;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'participants_avatar_url_len_chk') THEN
-    ALTER TABLE public.participants ADD CONSTRAINT participants_avatar_url_len_chk CHECK (avatar_url IS NULL OR char_length(avatar_url) <= 255) NOT VALID;
+    ALTER TABLE public.participants ADD CONSTRAINT participants_avatar_url_len_chk CHECK (avatar_url IS NULL OR char_length(avatar_url) <= 8000) NOT VALID;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'participants_wishlist_len_chk') THEN
     ALTER TABLE public.participants ADD CONSTRAINT participants_wishlist_len_chk CHECK (wishlist IS NULL OR char_length(wishlist) <= 300) NOT VALID;
@@ -323,7 +323,7 @@ BEGIN
   IF p_join_as_player AND (char_length(v_player_name) < 1 OR char_length(v_player_name) > 40) THEN
     RAISE EXCEPTION 'Invalid player name';
   END IF;
-  IF char_length(coalesce(p_avatar_url, '')) > 255 THEN
+  IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
     RAISE EXCEPTION 'Invalid avatar URL';
   END IF;
 
@@ -407,7 +407,7 @@ BEGIN
     IF char_length(v_player_name) < 1 OR char_length(v_player_name) > 40 THEN
       RAISE EXCEPTION 'Invalid player name';
     END IF;
-    IF char_length(coalesce(p_avatar_url, '')) > 255 THEN
+    IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
       RAISE EXCEPTION 'Invalid avatar URL';
     END IF;
 
@@ -562,7 +562,7 @@ BEGIN
   IF char_length(v_clean_name) < 1 OR char_length(v_clean_name) > 40 THEN
     RAISE EXCEPTION 'Invalid player name';
   END IF;
-  IF char_length(coalesce(p_avatar_url, '')) > 255 THEN
+  IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
     RAISE EXCEPTION 'Invalid avatar URL';
   END IF;
 
