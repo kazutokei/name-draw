@@ -1,18 +1,19 @@
 # Name Draw
 
-A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Year's Eve, Valentine's Day, office parties or anything you name yourself. Guests don't need an account: they create a lightweight profile (name + avatar), then create or join a room with a 6-letter code.
+A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Year's Eve, Valentine's Day, office parties or anything you name yourself. Guests don't need an account: they create a lightweight profile (name + avatar), then create or join a room with a 6-letter code or a shareable invite link.
 
 ## Features
 
 - **Occasion themes:** The host picks what they're celebrating (Gift exchange, Christmas, New Year's Eve, Eid, Valentine's Day, or a custom name). The whole app re-themes for everyone in the room: backdrop, colours, illustration and copy. Custom occasions get a neutral look.
-- **No guest sign-up:** A profile is stored in the browser (localStorage, 3-day expiry) and can be edited or reset at any time.
+- **No guest sign-up:** A profile is stored in the browser (`localStorage`, 7-day expiry) and can be edited or reset at any time. Active rooms are also remembered in `localStorage` across tab closes (with a heads-up banner for in-app browsers like Messenger or Instagram whose storage is isolated).
+- **Flexible Picking Modes:** Choose **Pick anytime** (async — friends join first, then pick in any order whenever they're free, with an *"X of Y picked"* progress tracker) or **Live turns** (classic one-by-one turn order for in-person parties).
 - **Instant rooms:** Any guest can create a room and become its host, or join an existing room with a code.
 - **Real-Time Multiplayer:** Instant state synchronization across all players using Supabase Realtime subscriptions.
-- **Host Controls:** The room host sets the budget, starts the game, reveals the final results, or resets the room.
+- **Host Controls:** The room host chooses the picking mode, sets the budget, starts the game, reveals the final results, or resets the room.
 - **Transparent Master List (Optional):** A playing host can opt in to view who got whose gift once all picks are in, with a clear notice shown to all participants.
 - **Privacy & Terms:** Built-in `/privacy` and `/terms` pages explaining guest profile storage and room data usage.
-- **Room Codes:** Secure, randomly generated 6-letter room codes keep each party private.
-- **Interactive Gift Grid:** Players take turns picking gifts from a shared grid.
+- **Room Codes & Invite Links:** Secure, randomly generated 6-letter room codes and one-click shareable invite links (`/?room=CODE`) keep each party private and easy to rejoin.
+- **Interactive Gift Grid:** Players pick gifts from a shared grid with shuffled box-to-player mapping and automatic last-player deadlock prevention so nobody ever gets stuck with their own gift.
 - **Wishlist Support:** Players can secretly save wishlists to give their assigned person hints.
 - **Participant Tree:** Live avatars and participant status while the lobby fills up.
 - **Responsive & Accessible:** Optimized for mobile and desktop.
@@ -39,7 +40,7 @@ npm install
 
 ### 2. Supabase Setup
 Create a new project in Supabase with two tables:
-- `rooms` (Columns: `id`, `created_at`, `code`, `host_id`, `is_started`, `price_rule`, `reveal_phase`, `host_can_view_master`, `occasion`, `occasion_name`)
+- `rooms` (Columns: `id`, `created_at`, `code`, `host_id`, `is_started`, `price_rule`, `reveal_phase`, `host_can_view_master`, `occasion`, `occasion_name`, `pick_mode`, `gift_order`)
 - `participants` (Columns: `id`, `created_at`, `room_id`, `user_id`, `guest_id`, `name`, `avatar_url`, `wishlist`, `picked_number`, `brought_gift`, `joined_at`)
 
 Then run `supabase-migration.sql` in the Supabase SQL Editor. It adds the guest columns, relaxes the old auth-only constraints, and installs the permissive RLS policies used by the guest flow.
@@ -60,10 +61,10 @@ The app will be available at `http://localhost:3000`.
 ## How to Play
 
 1. **Set up your profile:** On first visit, enter a nickname and pick an avatar. No account needed.
-2. **Create or join:** Create a room to become the host, or enter a friend's 6-letter room code.
-3. **Set the rules:** The host sets the gift budget (and optionally enables master list access, shown transparently to everyone); everyone can save a secret wishlist.
+2. **Create or join:** Create a room to become the host, or enter a friend's 6-letter room code (or tap their invite link).
+3. **Set the rules:** The host chooses the picking mode (**Pick anytime** or **Live turns**), sets the gift budget, and optionally enables master list access (shown transparently to everyone); everyone can save a secret wishlist.
 4. **Start the game:** Once at least two players have joined, the host starts the exchange.
-5. **Pick gifts:** Players take turns choosing numbers from the gift grid.
+5. **Pick gifts:** Players pick numbers from the gift grid in any order (**Pick anytime**) or take turns (**Live turns**), and can close the tab and return anytime without losing their spot.
 6. **Reveal:** The host triggers the reveal, and everyone finds out who they are buying a gift for.
 
 ## Themes
