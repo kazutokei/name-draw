@@ -47,8 +47,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_rooms_unique_code
 CREATE INDEX IF NOT EXISTS idx_participants_room_joined
   ON participants(room_id, joined_at);
 
--- 10. Periodic cleanup helper for expired rooms (default: older than 7 days)
-CREATE OR REPLACE FUNCTION cleanup_old_rooms(retention_days INT DEFAULT 7)
+-- 10. Periodic cleanup helper for expired rooms (default: older than 60 days)
+CREATE OR REPLACE FUNCTION cleanup_old_rooms(retention_days INT DEFAULT 60)
 RETURNS INT
 LANGUAGE plpgsql
 AS $$
@@ -68,9 +68,8 @@ BEGIN
   RETURN deleted_count;
 END;
 $$;
--- Optional: if pg_cron is enabled in Supabase (Database -> Extensions -> pg_cron),
--- schedule daily cleanup at 3 AM UTC:
--- SELECT cron.schedule('cleanup-old-rooms', '0 3 * * *', $$SELECT cleanup_old_rooms(7);$$);
+-- To run this every day, run supabase-room-cleanup.sql after this file. The privacy
+-- page (src/pages/LegalPage.js) promises 60 days, so keep the two in step.
 
 -- ============================================================
 -- Row Level Security (RLS) — safe & re-runnable
@@ -135,7 +134,7 @@ ALTER TABLE rooms ADD COLUMN IF NOT EXISTS gift_order JSONB DEFAULT NULL;
 -- ============================================================
 
 -- 12.1 Fix cleanup_old_rooms search_path & prune old rate-limit buckets
-CREATE OR REPLACE FUNCTION public.cleanup_old_rooms(retention_days INT DEFAULT 7)
+CREATE OR REPLACE FUNCTION public.cleanup_old_rooms(retention_days INT DEFAULT 60)
 RETURNS INT
 LANGUAGE plpgsql
 SECURITY DEFINER

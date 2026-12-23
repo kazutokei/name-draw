@@ -32,7 +32,7 @@ function LegalPage({ initialTab = 'privacy' }) {
             }}
           >
             <ArrowLeft size={16} strokeWidth={1.75} />
-            <span>{(() => { try { return sessionStorage.getItem('name_draw_room_id') ? 'Back to room' : 'Back to home'; } catch { return 'Back to home'; } })()}</span>
+            <span>{(() => { try { return localStorage.getItem('name_draw_room_id') ? 'Back to room' : 'Back to home'; } catch { return 'Back to home'; } })()}</span>
           </Link>
         </div>
       </nav>
@@ -132,25 +132,43 @@ function LegalPage({ initialTab = 'privacy' }) {
                     1. What we collect
                   </h2>
                   <p style={{ margin: 0 }}>
-                    To run the name draw, we only ask for a <strong>display name</strong>, your chosen <strong>avatar</strong>, and an optional <strong>wishlist</strong>. Guests do not need to provide an email address, password, or phone number.
+                    To run the name draw, we store your <strong>display name</strong>, <strong>avatar</strong>, optional <strong>wishlist</strong>, the rooms you join and the gift number you pick. We also create an anonymous guest ID so the app recognizes your browser. We don&apos;t ask for an email address, password or phone number.
                   </p>
                 </section>
 
                 <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
                   <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
-                    2. How your info is used
+                    2. Who can see it
                   </h2>
                   <p style={{ margin: 0 }}>
-                    Your display name, avatar, wishlist, and picked gift number are shared only with participants in the room you join or host. Wishlists remain hidden from other players until the room host reveals the results.
+                    People in your room can see your name, avatar, picked number, and whether you&apos;ve saved a wishlist or left the game. Your wishlist itself is only shown to the person who draws you, after the host reveals the results. An organizer who isn&apos;t playing, or a host who turns on the master list, can also see who was matched with whom once all picks are in.
                   </p>
                 </section>
 
                 <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
                   <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
-                    3. Local storage &amp; retention
+                    3. How long we keep it
                   </h2>
                   <p style={{ margin: 0 }}>
-                    Your guest profile (display name, avatar selection, and a random anonymous ID) is stored in your browser&apos;s local storage for <strong>7 days</strong> so you don&apos;t have to re-enter it on refresh. You can clear it anytime using <strong>Switch guest</strong> in the top-right profile menu.
+                    Rooms, including their players, picks and wishlists, are deleted automatically about <strong>60 days</strong> after the room is created. Leaving a room before the game starts removes you from it right away. If you leave during a game, your spot stays so the other matches still work.
+                  </p>
+                </section>
+
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                    4. What stays in your browser
+                  </h2>
+                  <p style={{ margin: 0 }}>
+                    Your guest profile is remembered in this browser for <strong>7 days</strong>. The browser also keeps your guest sign-in, your current room and your animation setting. To remove all of it, clear this site&apos;s data in your browser settings. If you do that while in a room, you won&apos;t be able to get your spot back.
+                  </p>
+                </section>
+
+                <section style={{ background: 'var(--frost-50)', padding: '16px 18px', borderRadius: '14px', border: '1px solid var(--frost-200)' }}>
+                  <h2 style={{ color: 'var(--ink)', fontSize: '1rem', margin: '0 0 6px 0' }}>
+                    5. Services we use
+                  </h2>
+                  <p style={{ margin: 0 }}>
+                    Room data is stored with Supabase, our database provider. Fonts are loaded from Google Fonts. Like any website, these services and our web host receive your IP address when your browser connects to them.
                   </p>
                 </section>
               </div>
@@ -188,7 +206,7 @@ function LegalPage({ initialTab = 'privacy' }) {
                     3. Casual use
                   </h2>
                   <p style={{ margin: 0 }}>
-                    This app is provided as-is for casual gatherings and celebrations. We do not process payments, ship items, or guarantee uninterrupted availability.
+                    This app is provided as-is for casual gatherings and celebrations. Rooms are deleted about 60 days after they are created, so save anything you want to keep. We do not process payments, ship items, or guarantee uninterrupted availability.
                   </p>
                 </section>
               </div>

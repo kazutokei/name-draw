@@ -43,7 +43,7 @@ Create a new project in Supabase with two tables:
 - `rooms` (Columns: `id`, `created_at`, `code`, `host_id`, `is_started`, `price_rule`, `reveal_phase`, `host_can_view_master`, `occasion`, `occasion_name`, `pick_mode`, `gift_order`)
 - `participants` (Columns: `id`, `created_at`, `room_id`, `user_id`, `guest_id`, `name`, `avatar_url`, `wishlist`, `picked_number`, `brought_gift`, `joined_at`)
 
-Then run `supabase-migration.sql` in the Supabase SQL Editor. It adds the guest columns, relaxes the old auth-only constraints, and installs the permissive RLS policies used by the guest flow.
+Then run `supabase-migration.sql` in the Supabase SQL Editor. It adds the guest columns, relaxes the old auth-only constraints, and installs the security policies and game functions. To delete rooms automatically 60 days after they're created, also run `supabase-room-cleanup.sql`. The other `supabase-fix-*.sql` files are only for updating a project that was set up earlier.
 
 ### 3. Environment Variables
 Create a `.env` file in the root directory and add your Supabase credentials:

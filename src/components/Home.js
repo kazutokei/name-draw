@@ -232,6 +232,9 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
           >
             {pendingAction === 'create' ? 'Creating room...' : 'Create & host'}
           </button>
+          <p style={{ fontSize: '0.78rem', color: 'var(--ink-2)', margin: '10px 0 0', textAlign: 'center' }}>
+            Rooms are deleted 60 days after they&apos;re created.
+          </p>
         </div>
 
       </div>
