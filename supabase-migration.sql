@@ -622,45 +622,16 @@ $$;
 REVOKE ALL ON FUNCTION public.start_game(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.start_game(UUID) TO authenticated;
 
+-- Always returns NULL. Knowing your own box number would reveal who drew you as
+-- soon as someone picks it. Kept so browser tabs running older code don't error.
 CREATE OR REPLACE FUNCTION public.get_my_gift_number(p_room_id UUID)
 RETURNS INT
-LANGUAGE plpgsql
+LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
-DECLARE
-  v_uid UUID := auth.uid();
-  v_part_id TEXT;
-  v_order JSONB;
-  v_pos INT;
-BEGIN
-  IF v_uid IS NULL THEN
-    RAISE EXCEPTION 'Authentication required';
-  END IF;
-
-  SELECT id::text INTO v_part_id
-  FROM public.participants
-  WHERE room_id = p_room_id AND guest_id = v_uid::text;
-
-  IF v_part_id IS NULL THEN
-    RETURN NULL;
-  END IF;
-
-  SELECT gift_order INTO v_order FROM public.room_secrets WHERE room_id = p_room_id;
-  IF v_order IS NULL THEN
-    SELECT jsonb_agg(id::text ORDER BY joined_at ASC) INTO v_order
-    FROM public.participants
-    WHERE room_id = p_room_id;
-  END IF;
-
-  SELECT ord::int INTO v_pos
-  FROM jsonb_array_elements_text(v_order) WITH ORDINALITY AS t(val, ord)
-  WHERE val = v_part_id
-  LIMIT 1;
-
-  RETURN v_pos;
-END;
+  SELECT NULL::int;
 $$;
 REVOKE ALL ON FUNCTION public.get_my_gift_number(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_my_gift_number(UUID) TO authenticated;
@@ -679,7 +650,6 @@ DECLARE
   v_room public.rooms;
   v_me public.participants;
   v_total INT;
-  v_unpicked INT;
   v_turn_id UUID;
   v_order JSONB;
   v_own_pos INT;
@@ -707,8 +677,7 @@ BEGIN
     RAISE EXCEPTION 'ALREADY_PICKED';
   END IF;
 
-  SELECT count(*), count(*) FILTER (WHERE picked_number IS NULL)
-  INTO v_total, v_unpicked
+  SELECT count(*) INTO v_total
   FROM public.participants
   WHERE room_id = p_room_id;
 
@@ -748,15 +717,17 @@ BEGIN
   LIMIT 1;
 
   IF p_number = v_own_pos THEN
-    IF v_unpicked > 1 THEN
-      RAISE EXCEPTION 'OWN_GIFT';
-    END IF;
-
-    -- Final-player deadlock prevention: swap with a random already-picked box
-    SELECT picked_number INTO v_swap_num
-    FROM public.participants
-    WHERE room_id = p_room_id AND id <> v_me.id AND picked_number IS NOT NULL
-    ORDER BY random()
+    -- Quietly swap contents with another box so nobody draws themselves. No error
+    -- is raised, because that would tell the player which box is theirs. Unpicked
+    -- boxes come first so existing picks keep their match; only the last player
+    -- ever needs to swap with a picked one.
+    SELECT n INTO v_swap_num
+    FROM generate_series(1, v_total) AS n
+    WHERE n <> p_number
+    ORDER BY EXISTS (
+      SELECT 1 FROM public.participants
+      WHERE room_id = p_room_id AND picked_number = n
+    ), random()
     LIMIT 1;
 
     IF v_swap_num IS NOT NULL THEN

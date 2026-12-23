@@ -125,12 +125,6 @@ export const startGame = async (roomId) => {
   return { error };
 };
 
-export const getMyGiftNumber = async (roomId) => {
-  const { data, error } = await supabase.rpc('get_my_gift_number', { p_room_id: roomId });
-  if (error || typeof data !== 'number') return -1;
-  return data;
-};
-
 export const pickGift = async (roomId, number) => {
   const { error } = await supabase.rpc('pick_gift', {
     p_room_id: roomId,

@@ -13,7 +13,7 @@ A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Ye
 - **Transparent Master List (Optional):** A playing host can opt in to view who got whose gift once all picks are in, with a clear notice shown to all participants.
 - **Privacy & Terms:** Built-in `/privacy` and `/terms` pages explaining guest profile storage and room data usage.
 - **Room Codes & Invite Links:** Secure, randomly generated 6-letter room codes and one-click shareable invite links (`/?room=CODE`) keep each party private and easy to rejoin.
-- **Interactive Gift Grid:** Players pick gifts from a shared grid with shuffled box-to-player mapping and automatic last-player deadlock prevention so nobody ever gets stuck with their own gift.
+- **Interactive Gift Grid:** Players pick gifts from a shared grid with shuffled box-to-player mapping and automatic hidden swaps so nobody ever draws themselves or learns who drew them early.
 - **Wishlist Support:** Players can secretly save wishlists to give their assigned person hints.
 - **Participant Tree:** Live avatars and participant status while the lobby fills up.
 - **Responsive & Accessible:** Optimized for mobile and desktop.

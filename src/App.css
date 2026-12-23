@@ -872,7 +872,7 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 .gift-box-btn:not(:disabled):active { transform: scale(0.97); }
 .gift-box-btn:not(:disabled):hover  { background: var(--red-dark); }
 .gift-box-btn:disabled { cursor: default; }
-.gift-box-btn:disabled:not(.taken):not(.mine):not(.disabled-own) {
+.gift-box-btn:disabled:not(.taken):not(.mine) {
   opacity: 0.45;
   filter: grayscale(0.3);
   box-shadow: none;
@@ -892,14 +892,6 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
   border-color: #14532d;
 }
 .gift-box-btn.mine span { color: #ffffff; }
-
-.gift-box-btn.disabled-own {
-  background: #ffffff;
-  color: var(--ink-2);
-  border: 1.5px dashed var(--frost-300);
-  box-shadow: none;
-  cursor: not-allowed;
-}
 
 /* ------------------------------------------------------------
    CHIPS

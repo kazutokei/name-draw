@@ -18,7 +18,6 @@ function GameArea({
   canPickNow = isMyTurn,
   hasPicked = false,
   unpickedPlayers = [],
-  myBroughtGift,
   roomResults = null,
   actions,
 }) {
@@ -114,8 +113,6 @@ function GameArea({
           players={players}
           myPlayer={myPlayer}
           canPickNow={canPickNow}
-          remainingCount={unpickedPlayers.length}
-          myBroughtGift={myBroughtGift}
           onPick={actions.pickNumber}
         />
       )}

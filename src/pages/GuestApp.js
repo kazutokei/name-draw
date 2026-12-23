@@ -11,7 +11,6 @@ import {
   getMyWishlist,
   updateMyProfileInRoom,
   startGame as startGameRpc,
-  getMyGiftNumber,
   pickGift as pickGiftRpc,
   revealRoom,
   getRoomResults,
@@ -81,7 +80,6 @@ function GuestApp() {
   });
   const [roomData, setRoomData]       = useState(null);
   const [participants, setParticipants] = useState([]);
-  const [myBroughtGift, setMyBroughtGift] = useState(-1);
   const [mySavedWishlist, setMySavedWishlist] = useState('');
   const [roomResults, setRoomResults] = useState(null);
 
@@ -262,7 +260,6 @@ function GuestApp() {
     setRoomId(null);
     setRoomData(null);
     setParticipants([]);
-    setMyBroughtGift(-1);
     setMySavedWishlist('');
     setRoomResults(null);
   };
@@ -407,7 +404,6 @@ function GuestApp() {
         if (error) {
           return showToast('Could not reset game. Try again.', 'error');
         }
-        setMyBroughtGift(-1);
         setRoomResults(null);
         showToast('Game reset', 'info');
       }
@@ -434,19 +430,6 @@ function GuestApp() {
     });
     return () => { active = false; };
   }, [roomId, myParticipant?.id, roomData?.is_started]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Fetch caller's own gift box number from server-side room_secrets once started
-  useEffect(() => {
-    if (!roomId || !roomData?.is_started || !myParticipant) {
-      setMyBroughtGift(-1);
-      return;
-    }
-    let active = true;
-    getMyGiftNumber(roomId).then((num) => {
-      if (active) setMyBroughtGift(num);
-    });
-    return () => { active = false; };
-  }, [roomId, roomData?.is_started, myParticipant?.id, unpickedPlayers.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch revealed match / authorized master list from server-side RPC
   useEffect(() => {
@@ -769,7 +752,6 @@ function GuestApp() {
                   canPickNow={canPickNow}
                   hasPicked={hasPicked}
                   unpickedPlayers={unpickedPlayers}
-                  myBroughtGift={myBroughtGift}
                   roomResults={roomResults}
                   actions={actions}
                 />
