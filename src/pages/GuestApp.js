@@ -418,9 +418,11 @@ function GuestApp() {
     updatePriceRule: async (val) => {
       const { error } = await updateRoomSettings(roomId, { priceRule: val });
       if (error) {
-        return showToast('Could not update budget. Try again.', 'error');
+        showToast('Could not update budget. Try again.', 'error');
+        return false;
       }
       refreshRoom();
+      return true;
     },
     toggleHostMaster: async (val) => {
       const { error } = await updateRoomSettings(roomId, { hostCanViewMaster: val });
@@ -432,9 +434,11 @@ function GuestApp() {
     saveWishlist: async (val) => {
       const { error } = await saveWishlistRpc(roomId, val);
       if (error) {
-        return showToast('Could not save wishlist. Try again.', 'error');
+        showToast('Could not save wishlist. Try again.', 'error');
+        return false;
       }
       setMySavedWishlist(val);
+      return true;
     },
     pickNumber: async (num) => {
       if (!myParticipant) return;
@@ -523,10 +527,18 @@ function GuestApp() {
   useEffect(() => {
     if (!roomId || !myParticipant || roomData?.is_started) return;
     let active = true;
-    getMyWishlist(roomId).then((wl) => {
-      if (active) setMySavedWishlist(wl);
-    });
-    return () => { active = false; };
+    let retryTimer = null;
+    const loadWishlist = async () => {
+      const wl = await getMyWishlist(roomId);
+      if (!active) return;
+      if (wl === null) retryTimer = setTimeout(loadWishlist, 4000);
+      else setMySavedWishlist(wl);
+    };
+    loadWishlist();
+    return () => {
+      active = false;
+      clearTimeout(retryTimer);
+    };
   }, [roomId, myParticipant?.id, roomData?.is_started]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch revealed match / authorized master list from server-side RPC

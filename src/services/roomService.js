@@ -103,11 +103,12 @@ export const saveWishlist = async (roomId, wishlist) => {
   return { error };
 };
 
+// Resolves to null if it couldn't be loaded, so that isn't mistaken for an empty wishlist
 export const getMyWishlist = async (roomId) => {
   const { data, error } = await supabase.rpc('get_my_wishlist', {
     p_room_id: roomId,
   });
-  if (error) return '';
+  if (error) return null;
   return data || '';
 };
 

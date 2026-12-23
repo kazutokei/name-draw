@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Copy, Check, Link2, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
 
@@ -7,12 +7,18 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
   const [editingBudget, setEditingBudget] = useState(false);
   const [myWishlist, setMyWishlist] = useState(savedWishlist || myPlayer?.wishlist || '');
   const [isSaved, setIsSaved] = useState(false);
+  const [savingWishlist, setSavingWishlist] = useState(false);
+  const [savingBudget, setSavingBudget] = useState(false);
+  const lastSavedWishlist = useRef(savedWishlist);
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [budgetError, setBudgetError] = useState('');
 
   useEffect(() => {
-    setMyWishlist(savedWishlist || '');
+    // Don't overwrite something the player is still typing
+    const previous = lastSavedWishlist.current || '';
+    lastSavedWishlist.current = savedWishlist;
+    setMyWishlist((draft) => (draft === previous ? savedWishlist || '' : draft));
   }, [savedWishlist]);
 
   const handleCopyCode = () => {
@@ -31,20 +37,28 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
     }
   };
 
-  const handleSetPrice = () => {
+  const handleSetPrice = async () => {
     if (!newPrice.trim()) return setBudgetError('Enter a budget amount');
     setBudgetError('');
-    actions.updatePriceRule(newPrice.trim());
+    setSavingBudget(true);
+    const ok = await actions.updatePriceRule(newPrice.trim());
+    setSavingBudget(false);
+    if (!ok) return; // keep what they typed so they can try again
     setNewPrice('');
     setEditingBudget(false);
   };
 
-  const handleSaveWishlist = () => {
-    actions.saveWishlist(myWishlist);
+  const handleSaveWishlist = async () => {
+    setSavingWishlist(true);
+    const ok = await actions.saveWishlist(myWishlist);
+    setSavingWishlist(false);
+    if (!ok) return;
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 2000);
   };
 
+  // Only claim "Saved" for the text currently in the box
+  const showSaved = isSaved && myWishlist === savedWishlist;
   const removable = players.filter((p) => p.id !== myPlayer?.id);
 
   const showEyebrow = Boolean(
@@ -246,6 +260,7 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               className="modern-input"
               placeholder="e.g. $25"
               value={newPrice}
+              maxLength={60}
               onChange={(e) => { setNewPrice(e.target.value); setBudgetError(''); }}
               style={{ fontSize: '0.95rem', letterSpacing: 'normal', textTransform: 'none', textAlign: 'left', padding: '10px 14px' }}
               autoFocus
@@ -254,8 +269,9 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               className="modern-btn"
               style={{ minWidth: '80px', padding: '10px 18px', fontSize: '0.9rem' }}
               onClick={handleSetPrice}
+              disabled={savingBudget}
             >
-              Save
+              {savingBudget ? 'Saving...' : 'Save'}
             </button>
           </div>
           {budgetError && (
@@ -356,8 +372,10 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               type="text"
               className="modern-input"
               placeholder={APP_TEXT.wishlistPlaceholder}
+              aria-label="Your secret wishlist"
               value={myWishlist}
-              onChange={(e) => setMyWishlist(e.target.value)}
+              maxLength={300}
+              onChange={(e) => { setMyWishlist(e.target.value); setIsSaved(false); }}
               style={{
                 fontSize: '0.95rem',
                 fontFamily: 'inherit',
@@ -372,8 +390,9 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
               type="button"
               className="modern-btn"
               onClick={handleSaveWishlist}
+              disabled={savingWishlist}
               style={{
-                background: isSaved ? 'var(--night-700)' : 'var(--ink)',
+                background: showSaved ? 'var(--night-700)' : 'var(--ink)',
                 minWidth: '84px',
                 padding: '10px 16px',
                 fontSize: '0.9rem',
@@ -383,8 +402,8 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
                 gap: '6px',
               }}
             >
-              {isSaved && <Check size={15} strokeWidth={1.5} />}
-              <span>{isSaved ? 'Saved' : 'Save'}</span>
+              {showSaved && <Check size={15} strokeWidth={1.5} />}
+              <span>{savingWishlist ? 'Saving...' : showSaved ? 'Saved' : 'Save'}</span>
             </button>
           </div>
         </div>
