@@ -18,7 +18,7 @@ function GiftGrid({ players, myPlayer, canPickNow, remainingCount = 0, myBrought
         return (
           <button
             key={num}
-            className={`gift-box-btn ${takenBy ? 'taken' : ''} ${isMine ? 'mine' : ''} ${isOwnBlocked ? 'disabled-own' : ''}`}
+            className={`gift-box-btn ${takenBy ? 'taken' : ''} ${isMine ? 'mine' : ''} ${!takenBy && isOwnBlocked ? 'disabled-own' : ''}`}
             onClick={() => !disabled && onPick(num)}
             disabled={disabled}
             style={{ fontVariantNumeric: 'tabular-nums', gap: '4px' }}

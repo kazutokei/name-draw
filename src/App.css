@@ -872,6 +872,11 @@ input[type="checkbox"] { width: 20px !important; height: 20px !important; accent
 .gift-box-btn:not(:disabled):active { transform: scale(0.97); }
 .gift-box-btn:not(:disabled):hover  { background: var(--red-dark); }
 .gift-box-btn:disabled { cursor: default; }
+.gift-box-btn:disabled:not(.taken):not(.mine):not(.disabled-own) {
+  opacity: 0.45;
+  filter: grayscale(0.3);
+  box-shadow: none;
+}
 
 .gift-box-btn.taken {
   background: var(--night-700);
@@ -1311,20 +1316,34 @@ html[data-reduce-motion="true"] .skeleton-box {
 /* In-app browser notice (FB Messenger / Instagram WebViews) */
 .inapp-banner {
   position: relative;
-  z-index: 5;
+  z-index: 6;
+  width: calc(100% - 32px);
   max-width: 960px;
-  margin: 0 auto 12px;
+  margin: 80px auto 0;
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--frost-100);
   border: 1px solid var(--frost-300);
   color: var(--night-700);
+  box-shadow: 0 4px 12px rgba(5, 12, 35, 0.2);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 0.84rem;
   line-height: 1.4;
+}
+.inapp-banner + .main-content {
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  .inapp-banner {
+    width: calc(100% - 24px);
+    margin-top: 72px;
+  }
+  .inapp-banner + .main-content {
+    margin-top: 8px;
+  }
 }
 .inapp-banner-content {
   display: flex;
