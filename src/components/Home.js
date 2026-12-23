@@ -3,6 +3,7 @@ import { createRoom, joinRoomByCode } from '../services/roomService';
 import { showError } from '../services/alertService';
 import { AVATARS } from '../assets/avatars';
 import { OCCASIONS, suggestedName } from '../themes';
+import ChipGroup, { PICK_MODES } from './ChipGroup';
 
 function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
   const [joinCode, setJoinCode] = useState('');
@@ -150,20 +151,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
             <div id="occasion-label" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>
               What are you celebrating?
             </div>
-            <div className="occasion-chips" role="radiogroup" aria-labelledby="occasion-label">
-              {OCCASIONS.map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={occasion === o.id}
-                  className={`occasion-chip${occasion === o.id ? ' selected' : ''}`}
-                  onClick={() => handlePickOccasion(o.id)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
+            <ChipGroup options={OCCASIONS} value={occasion} onChange={handlePickOccasion} aria-labelledby="occasion-label" />
           </div>
 
           <div className="input-group" style={{ marginBottom: '14px' }}>
@@ -185,26 +173,7 @@ function Home({ guestProfile, onJoinRoom, occasion, onOccasionChange }) {
             <div id="pick-mode-label" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink)', marginBottom: '8px' }}>
               Picking mode
             </div>
-            <div className="occasion-chips" role="radiogroup" aria-labelledby="pick-mode-label">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={pickMode === 'anytime'}
-                className={`occasion-chip${pickMode === 'anytime' ? ' selected' : ''}`}
-                onClick={() => setPickMode('anytime')}
-              >
-                Pick anytime
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={pickMode === 'turn'}
-                className={`occasion-chip${pickMode === 'turn' ? ' selected' : ''}`}
-                onClick={() => setPickMode('turn')}
-              >
-                Live turns
-              </button>
-            </div>
+            <ChipGroup options={PICK_MODES} value={pickMode} onChange={setPickMode} aria-labelledby="pick-mode-label" />
             <p style={{ fontSize: '0.8rem', color: 'var(--ink-2)', margin: '8px 0 0', lineHeight: 1.4 }}>
               {pickMode === 'anytime'
                 ? "Friends can join first, then pick a gift in any order whenever they're free."

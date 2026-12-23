@@ -107,13 +107,6 @@ export const updateGuestProfile = (name, avatarId) => {
 };
 
 /**
- * Clears the guest profile from localStorage.
- */
-export const clearGuestProfile = () => {
-  localStorage.removeItem(PROFILE_KEY);
-};
-
-/**
  * Returns how many days remain before the profile expires.
  */
 export const getProfileDaysLeft = () => {

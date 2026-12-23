@@ -55,3 +55,25 @@ test('a player name containing HTML is shown as plain text', () => {
   expect(title.textContent).toContain(name);
   expect(title.querySelector('img')).toBeNull();
 });
+
+test('chips can be changed with the arrow keys', async () => {
+  saveProfile();
+  render(<App />);
+  const anytime = await screen.findByRole('radio', { name: 'Pick anytime' });
+  anytime.focus();
+  userEvent.keyboard('{arrowright}');
+  const turns = screen.getByRole('radio', { name: 'Live turns' });
+  expect(turns).toBeChecked();
+  expect(turns).toHaveFocus();
+});
+
+test('Escape closes the profile menu and returns focus to its button', async () => {
+  saveProfile();
+  render(<App />);
+  const button = await screen.findByRole('button', { name: 'Profile menu for Ann' });
+  userEvent.click(button);
+  expect(screen.getByText('Edit profile')).toBeInTheDocument();
+  userEvent.keyboard('{esc}');
+  expect(screen.queryByText('Edit profile')).toBeNull();
+  expect(button).toHaveFocus();
+});

@@ -64,10 +64,10 @@ function ProfileSetup({ existingProfile, authUserId = null, onComplete, onCancel
 
           {/* Avatar Grid */}
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ fontWeight: 500, color: 'var(--ink-2)', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
+            <div id="avatar-label" style={{ fontWeight: 500, color: 'var(--ink-2)', fontSize: '0.85rem', display: 'block', marginBottom: '12px' }}>
               Select character
-            </label>
-            <div className="profile-avatar-grid" style={{
+            </div>
+            <div className="profile-avatar-grid" role="group" aria-labelledby="avatar-label" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(6, 1fr)',
               gap: '8px',
@@ -77,6 +77,7 @@ function ProfileSetup({ existingProfile, authUserId = null, onComplete, onCancel
                   key={avatar.id}
                   type="button"
                   onClick={() => setAvatarId(avatar.id)}
+                  aria-pressed={avatarId === avatar.id}
                   title={avatar.name}
                   style={{
                     padding: '4px',
@@ -118,7 +119,7 @@ function ProfileSetup({ existingProfile, authUserId = null, onComplete, onCancel
               autoFocus={canAutofocus}
             />
             {error && (
-              <p style={{ color: 'var(--red)', fontSize: '0.85rem', marginTop: '6px', marginBottom: 0 }}>
+              <p role="alert" style={{ color: 'var(--red)', fontSize: '0.85rem', marginTop: '6px', marginBottom: 0 }}>
                 {error}
               </p>
             )}

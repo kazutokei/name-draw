@@ -32,9 +32,6 @@ const mapRpcError = (error, fallbackTitle = 'Something went wrong') => {
   if (msg.includes('NUMBER_TAKEN')) {
     return { errorTitle: 'That number was just taken', errorMessage: 'That number was just taken' };
   }
-  if (msg.includes('OWN_GIFT')) {
-    return { errorTitle: "You can't pick your own gift", errorMessage: "You can't pick your own gift" };
-  }
   if (msg.includes('ALREADY_PICKED')) {
     return { errorTitle: 'You already picked a gift', errorMessage: 'You already picked a gift' };
   }
@@ -42,18 +39,6 @@ const mapRpcError = (error, fallbackTitle = 'Something went wrong') => {
     errorTitle: fallbackTitle,
     errorMessage: msg || 'Please try again.',
   };
-};
-
-/**
- * Fisher-Yates shuffle helper (kept for compatibility / tests).
- */
-export const shuffleGiftOrder = (participantIds) => {
-  const arr = [...participantIds];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
 };
 
 export const createRoom = async ({ occasion, occasionName, pickMode, joinAsPlayer, name, avatarUrl }) => {

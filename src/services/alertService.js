@@ -12,22 +12,7 @@ const COLORS = {
 // Always pass titles as `titleText`, never `title`: SweetAlert2 renders `title`
 // as HTML, and titles can contain player names.
 
-// 1. Success Message
-export const showSuccess = (title, text) => {
-  return Swal.fire({
-    titleText: title,
-    text: text,
-    icon: 'success',
-    confirmButtonColor: COLORS.primary,
-    confirmButtonText: 'Awesome',
-    background: '#fff',
-    color: COLORS.text,
-    borderRadius: '20px',
-    padding: '2rem'
-  });
-};
-
-// 2. Error Message
+// 1. Error Message
 export const showError = (title, text) => {
   return Swal.fire({
     titleText: title || 'Oops!',
@@ -37,12 +22,11 @@ export const showError = (title, text) => {
     confirmButtonText: 'Try Again',
     background: '#fff',
     color: COLORS.text,
-    borderRadius: '20px',
     padding: '2rem'
   });
 };
 
-// 3. Confirmation Dialog
+// 2. Confirmation Dialog
 export const showConfirm = async (title, text, confirmText = 'Yes, do it!') => {
   const result = await Swal.fire({
     titleText: title,
@@ -55,13 +39,12 @@ export const showConfirm = async (title, text, confirmText = 'Yes, do it!') => {
     cancelButtonText: 'Cancel',
     background: '#fff',
     color: COLORS.text,
-    borderRadius: '20px',
     reverseButtons: true
   });
   return result.isConfirmed;
 };
 
-// 4. Toast Notification
+// 3. Toast Notification
 export const showToast = (title, icon = 'success') => {
   const Toast = Swal.mixin({
     toast: true,

@@ -23,7 +23,7 @@ A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Ye
 
 - **Frontend:** React 19, React Router, CSS3 (Grid, Flexbox, design tokens)
 - **Backend/Database:** Supabase (PostgreSQL + Realtime)
-- **Authentication:** None required (lightweight guest profiles stored in `localStorage`)
+- **Authentication:** Supabase anonymous sign-in (no account or password; the guest profile is stored in `localStorage`)
 - **Animations:** CSS keyframes
 
 ## Getting Started
@@ -44,6 +44,10 @@ Create a new project in Supabase with two tables:
 - `participants` (Columns: `id`, `created_at`, `room_id`, `user_id`, `guest_id`, `name`, `avatar_url`, `wishlist`, `picked_number`, `brought_gift`, `joined_at`)
 
 Then run `supabase-migration.sql` in the Supabase SQL Editor. It adds the guest columns, relaxes the old auth-only constraints, and installs the security policies and game functions. To delete rooms automatically 60 days after they're created, also run `supabase-room-cleanup.sql`. The other `supabase-fix-*.sql` files are only for updating a project that was set up earlier.
+
+Two settings in the Supabase Dashboard are also needed:
+- **Authentication:** turn on "Allow anonymous sign-ins". Do this before running the SQL.
+- **Realtime:** turn it on for the `rooms` and `participants` tables (Database → Publications → `supabase_realtime`).
 
 ### 3. Environment Variables
 Create a `.env` file in the root directory and add your Supabase credentials:

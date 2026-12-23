@@ -106,6 +106,7 @@ function GuestApp() {
   const [connectionLost, setConnectionLost] = useState(false);
 
   const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
   const participantsRef = useRef([]);
   participantsRef.current = participants;
   const roomSyncRef = useRef(null);
@@ -185,6 +186,18 @@ function GuestApp() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // --- CLOSE PROFILE MENU ON ESCAPE ---
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [menuOpen]);
 
   // --- ROOM LISTENER ---
   useEffect(() => {
@@ -702,10 +715,10 @@ function GuestApp() {
           {guestProfile && !editingProfile && (
             <div ref={menuRef} style={{ position: 'relative' }}>
               <button
+                ref={menuButtonRef}
                 className="logout guest-profile-button"
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-expanded={menuOpen}
-                aria-haspopup="menu"
                 aria-label={`Profile menu for ${guestProfile.name}`}
               >
                 {currentAvatarUrl && (
@@ -726,14 +739,13 @@ function GuestApp() {
               </button>
 
               {menuOpen && (
-                <div className="profile-menu" role="menu">
+                <div className="profile-menu">
                   <div className="profile-menu-meta">
                     Saved for {daysLeft} {daysLeft === 1 ? 'day' : 'days'}
                   </div>
 
                   <button
                     type="button"
-                    role="menuitem"
                     className="profile-menu-item"
                     onClick={() => { setMenuOpen(false); setEditingProfile(true); }}
                   >
@@ -743,7 +755,6 @@ function GuestApp() {
 
                   <button
                     type="button"
-                    role="menuitem"
                     className="profile-menu-item"
                     onClick={handleToggleReduceMotion}
                   >
@@ -755,7 +766,6 @@ function GuestApp() {
 
                   <Link
                     to="/privacy"
-                    role="menuitem"
                     className="profile-menu-item"
                     onClick={() => setMenuOpen(false)}
                     style={{ textDecoration: 'none' }}
@@ -766,7 +776,6 @@ function GuestApp() {
 
                   <Link
                     to="/terms"
-                    role="menuitem"
                     className="profile-menu-item"
                     onClick={() => setMenuOpen(false)}
                     style={{ textDecoration: 'none' }}

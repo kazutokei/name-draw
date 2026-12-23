@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Copy, Check, Link2, Tag, Pencil, Users, Play, RotateCcw, Gift, Eye } from 'lucide-react';
 import { APP_TEXT } from '../config';
+import ChipGroup, { PICK_MODES } from './ChipGroup';
 
 function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPlayer, isHost, hostCanViewMaster = false, pickMode = 'turn', savedWishlist = '', actions, priceRule }) {
   const [newPrice, setNewPrice] = useState('');
@@ -259,6 +260,7 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             <input
               className="modern-input"
               placeholder="e.g. $25"
+              aria-label="Gift budget"
               value={newPrice}
               maxLength={60}
               onChange={(e) => { setNewPrice(e.target.value); setBudgetError(''); }}
@@ -454,28 +456,14 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
             <span style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--ink-2)' }}>
               Picking mode
             </span>
-            <div className="occasion-chips" role="radiogroup" aria-label="Picking mode" style={{ gap: '6px' }}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={pickMode === 'anytime'}
-                className={`occasion-chip${pickMode === 'anytime' ? ' selected' : ''}`}
-                style={{ padding: '5px 12px', fontSize: '0.78rem' }}
-                onClick={() => actions.updatePickMode('anytime')}
-              >
-                Pick anytime
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={pickMode === 'turn'}
-                className={`occasion-chip${pickMode === 'turn' ? ' selected' : ''}`}
-                style={{ padding: '5px 12px', fontSize: '0.78rem' }}
-                onClick={() => actions.updatePickMode('turn')}
-              >
-                Live turns
-              </button>
-            </div>
+            <ChipGroup
+              options={PICK_MODES}
+              value={pickMode}
+              onChange={actions.updatePickMode}
+              aria-label="Picking mode"
+              style={{ gap: '6px' }}
+              chipStyle={{ padding: '5px 12px', fontSize: '0.78rem' }}
+            />
           </div>
 
           {myPlayer && (
