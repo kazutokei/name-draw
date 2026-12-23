@@ -21,7 +21,7 @@ A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Ye
 
 ## Technology Stack
 
-- **Frontend:** React 19, React Router, CSS3 (Grid, Flexbox, design tokens)
+- **Frontend:** React 19, React Router, Vite, CSS3 (Grid, Flexbox, design tokens)
 - **Backend/Database:** Supabase (PostgreSQL + Realtime)
 - **Authentication:** Supabase anonymous sign-in (no account or password; the guest profile is stored in `localStorage`)
 - **Animations:** CSS keyframes
@@ -60,7 +60,7 @@ REACT_APP_SUPABASE_KEY=your-supabase-anon-key
 ```bash
 npm start
 ```
-The app will be available at `http://localhost:3000`.
+The app will be available at `http://localhost:5173`.
 
 ## How to Play
 
@@ -73,7 +73,7 @@ The app will be available at `http://localhost:3000`.
 
 ## Themes
 
-Occasions and their copy live in `src/themes.js`. Each occasion maps to a `[data-theme]` block in `src/App.css` (colour tokens) and a scene in `src/components/ThemeScene.js`. To add an occasion, add an entry to `OCCASIONS`, a theme block, and (optionally) a scene and hero decoration.
+Occasions and their copy live in `src/themes.js`. Each occasion maps to a `[data-theme]` block in `src/App.css` (colour tokens) and a scene in `src/components/ThemeScene.jsx`. To add an occasion, add an entry to `OCCASIONS`, a theme block, and (optionally) a scene and hero decoration.
 
 ## License
 This project is open-source and available under the MIT License. Feel free to use it for your own holiday parties!

@@ -5,7 +5,7 @@ import App from './App';
 import { showToast } from './services/alertService';
 
 // No test may reach the real Supabase project
-jest.mock('./services/supabaseClient', () => ({
+vi.mock('./services/supabaseClient', () => ({
   supabase: {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: 'user-1' } } }, error: null }),
