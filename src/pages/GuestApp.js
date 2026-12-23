@@ -677,7 +677,7 @@ function GuestApp() {
         <div className="inapp-banner" role="note">
           <div className="inapp-banner-content">
             <ExternalLink size={15} strokeWidth={1.75} style={{ flexShrink: 0 }} />
-            <span>Opened in an in-app browser — tap <strong>⋯ → Open in browser</strong> so your spot stays saved.</span>
+            <span>Tip: Stick to this app or tap <strong>⋯ → Open in browser</strong> so you don&apos;t lose your spot.</span>
           </div>
           <button
             type="button"
