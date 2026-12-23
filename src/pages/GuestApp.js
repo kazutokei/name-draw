@@ -378,10 +378,17 @@ function GuestApp() {
       }
     },
     revealAll: async () => {
-      const confirmed = await showConfirm(
-        'Reveal results?',
-        'This will show everyone who got who. There is no going back.'
-      );
+      const missing = unpickedPlayers.length;
+      const confirmed = missing > 0
+        ? await showConfirm(
+            'Reveal before everyone has picked?',
+            `${missing} ${missing === 1 ? "player hasn't" : "players haven't"} picked yet. They will be locked out and won't get a match unless you reset the game.`,
+            'Reveal anyway'
+          )
+        : await showConfirm(
+            'Reveal results?',
+            'This will show everyone who got who. There is no going back.'
+          );
       if (confirmed) {
         const { error } = await revealRoom(roomId);
         if (error) {

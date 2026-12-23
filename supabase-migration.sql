@@ -595,6 +595,11 @@ BEGIN
     RAISE EXCEPTION 'Not authorized';
   END IF;
 
+  -- Starting again would reshuffle the boxes under picks already made
+  IF v_room.is_started THEN
+    RAISE EXCEPTION 'Game already started';
+  END IF;
+
   SELECT count(*), jsonb_agg(id::text ORDER BY random())
   INTO v_count, v_order
   FROM public.participants

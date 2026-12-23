@@ -28,7 +28,7 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <span style={{ color: 'var(--ink-2)', fontSize: '0.875rem' }}>Gets gift from</span>
+              <span style={{ color: 'var(--ink-2)', fontSize: '0.875rem' }}>Gives gift to</span>
               <span className="result-name" style={{ fontWeight: 600, color: 'var(--red)', textAlign: 'right' }}>{row.gifter_name || 'Pending'}</span>
             </div>
           </div>
