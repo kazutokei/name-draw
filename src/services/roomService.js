@@ -82,6 +82,8 @@ export const joinRoomByCode = async (rawCode, guestProfile, avatarUrl) => {
   });
 
   if (error) return mapRpcError(error, 'Join failed');
+  // A wrong code comes back as an empty room, so the server can count the attempt
+  if (!data?.id) return mapRpcError({ message: 'ROOM_NOT_FOUND' });
   return { room: data };
 };
 

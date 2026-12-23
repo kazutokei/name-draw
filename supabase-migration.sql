@@ -289,6 +289,18 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.check_rate_limit(TEXT, INT, INT) FROM PUBLIC, anon, authenticated;
 
+-- Only the app's own inline images are kept. A web address would let one player
+-- log the IP address of everyone who sees their avatar.
+CREATE OR REPLACE FUNCTION public.clean_avatar(p_avatar_url TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT CASE WHEN p_avatar_url LIKE 'data:image/%' THEN p_avatar_url ELSE '' END;
+$$;
+REVOKE ALL ON FUNCTION public.clean_avatar(TEXT) FROM PUBLIC, anon, authenticated;
+
 -- 12.6 Audited SECURITY DEFINER RPCs
 CREATE OR REPLACE FUNCTION public.create_room(
   p_occasion TEXT,
@@ -322,6 +334,9 @@ BEGIN
   IF p_pick_mode NOT IN ('turn', 'anytime') THEN
     RAISE EXCEPTION 'Invalid picking mode';
   END IF;
+  IF char_length(coalesce(p_occasion, '')) > 30 THEN
+    RAISE EXCEPTION 'Invalid occasion';
+  END IF;
   IF char_length(v_clean_name) < 1 OR char_length(v_clean_name) > 60 THEN
     RAISE EXCEPTION 'Invalid celebration name';
   END IF;
@@ -352,7 +367,7 @@ BEGIN
 
   IF p_join_as_player THEN
     INSERT INTO public.participants (room_id, user_id, guest_id, name, avatar_url)
-    VALUES (v_room.id, v_uid, v_uid::text, v_player_name, coalesce(p_avatar_url, ''));
+    VALUES (v_room.id, v_uid, v_uid::text, v_player_name, public.clean_avatar(p_avatar_url));
   END IF;
 
   RETURN v_room;
@@ -385,13 +400,11 @@ BEGIN
 
   PERFORM public.check_rate_limit('join_room', 20, 10);
 
-  IF char_length(v_code) <> 6 THEN
-    RAISE EXCEPTION 'ROOM_NOT_FOUND';
-  END IF;
-
+  -- A wrong code returns an empty room instead of raising: an exception would
+  -- also undo the rate-limit count, allowing unlimited guesses.
   SELECT * INTO v_room FROM public.rooms WHERE code = v_code FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'ROOM_NOT_FOUND';
+    RETURN NULL;
   END IF;
 
   SELECT EXISTS (
@@ -417,7 +430,7 @@ BEGIN
     END IF;
 
     INSERT INTO public.participants (room_id, user_id, guest_id, name, avatar_url)
-    VALUES (v_room.id, v_uid, v_uid::text, v_player_name, coalesce(p_avatar_url, ''))
+    VALUES (v_room.id, v_uid, v_uid::text, v_player_name, public.clean_avatar(p_avatar_url))
     ON CONFLICT (room_id, guest_id) DO NOTHING;
   END IF;
 
@@ -585,7 +598,7 @@ BEGIN
   END IF;
 
   UPDATE public.participants
-  SET name = v_clean_name, avatar_url = coalesce(p_avatar_url, '')
+  SET name = v_clean_name, avatar_url = public.clean_avatar(p_avatar_url)
   WHERE room_id = p_room_id AND guest_id = v_uid::text;
 END;
 $$;
