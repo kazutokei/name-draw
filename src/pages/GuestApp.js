@@ -17,6 +17,7 @@ import {
   resetGame as resetGameRpc,
   leaveRoom as leaveRoomRpc,
 } from '../services/roomService';
+import { createRoomSync } from '../services/roomSync';
 import { AVATARS } from '../assets/avatars';
 import ProfileSetup from '../components/ProfileSetup';
 import Home from '../components/Home';
@@ -28,6 +29,24 @@ import ThemeScene from '../components/ThemeScene';
 import ThemeHero from '../components/ThemeHero';
 import { DEFAULT_OCCASION, getOccasion, applyTheme } from '../themes';
 import Logo from '../components/Logo';
+
+// Safety net for realtime events that never arrive while the tab is open
+const ROOM_REFRESH_MS = 60000;
+
+const loadRoom = async (roomId) => {
+  const [room, people] = await Promise.all([
+    supabase.from('rooms').select('*').eq('id', roomId).maybeSingle(),
+    supabase.from('participants').select('*').eq('room_id', roomId).order('joined_at', { ascending: true }),
+  ]);
+  // 22P02: the saved room id isn't a valid id, so retrying can't help
+  if (room.error) return room.error.code === '22P02' ? { gone: true } : { error: room.error };
+  if (!room.data) return { gone: true };
+  if (people.error) return { error: people.error };
+  return { room: room.data, participants: people.data };
+};
+
+// Keep the old object when nothing changed, so a refresh doesn't re-render the room
+const keepIfSame = (next) => (prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
 
 const REDUCE_MOTION_KEY = 'name_draw_reduce_motion';
 
@@ -82,10 +101,13 @@ function GuestApp() {
   const [participants, setParticipants] = useState([]);
   const [mySavedWishlist, setMySavedWishlist] = useState('');
   const [roomResults, setRoomResults] = useState(null);
+  const [connectionLost, setConnectionLost] = useState(false);
 
   const menuRef = useRef(null);
   const participantsRef = useRef([]);
   participantsRef.current = participants;
+  const roomSyncRef = useRef(null);
+  const refreshRoom = () => roomSyncRef.current?.sync();
 
   // --- PERSIST ACTIVE ROOM ACROSS NAVIGATION / REFRESH / TAB CLOSE ---
   useEffect(() => {
@@ -122,14 +144,20 @@ function GuestApp() {
   // --- INITIALIZE ANONYMOUS AUTH SESSION & PROFILE ON LOAD ---
   useEffect(() => {
     let active = true;
-    (async () => {
+    let retryTimer = null;
+    let failures = 0;
+    const connect = async () => {
       const { userId, error } = await ensureAuthSession();
       if (!active) return;
 
       if (error || !userId) {
-        showToast('Could not start a guest session. Please refresh.', 'error');
-        setGuestProfile(getGuestProfile());
-        setProfileChecked(true);
+        failures += 1;
+        if (failures === 1) {
+          showToast("Can't connect right now. Retrying...", 'error');
+          setGuestProfile(getGuestProfile());
+          setProfileChecked(true);
+        }
+        retryTimer = setTimeout(connect, Math.min(3000 * failures, 30000));
         return;
       }
 
@@ -137,8 +165,12 @@ function GuestApp() {
       const profile = syncProfileAuthId(userId) || getGuestProfile();
       setGuestProfile(profile);
       setProfileChecked(true);
-    })();
-    return () => { active = false; };
+    };
+    connect();
+    return () => {
+      active = false;
+      clearTimeout(retryTimer);
+    };
   }, []);
 
   // --- CLOSE PROFILE MENU ON OUTSIDE CLICK ---
@@ -156,9 +188,30 @@ function GuestApp() {
   useEffect(() => {
     if (!roomId || !guestProfile || !authUserId) return;
 
-    fetchRoomData();
+    const roomSync = createRoomSync({
+      load: () => loadRoom(roomId),
+      onData: ({ room, participants: people }) => {
+        setConnectionLost(false);
+        setRoomData(keepIfSame(room));
+        setParticipants(keepIfSame(people));
+      },
+      onGone: () => {
+        clearLocalRoom();
+        showToast('This room is no longer available', 'info');
+      },
+      onError: () => setConnectionLost(true),
+    });
+    roomSyncRef.current = roomSync;
+    roomSync.sync();
+
+    const handleWake = () => { if (!document.hidden) roomSync.sync(); };
+    document.addEventListener('visibilitychange', handleWake);
+    window.addEventListener('online', handleWake);
+    window.addEventListener('offline', handleWake);
+    const refreshTimer = setInterval(handleWake, ROOM_REFRESH_MS);
 
     const applyParticipantEvent = (payload) => {
+      roomSync.noteChange();
       if (payload.eventType === 'INSERT') {
         const row = payload.new;
         if (!row) return;
@@ -210,10 +263,10 @@ function GuestApp() {
         event: '*', schema: 'public', table: 'rooms',
         filter: `id=eq.${roomId}`,
       }, (payload) => {
+        roomSync.noteChange();
         if (payload.eventType === 'DELETE') {
-          setRoomId(null);
-          setRoomData(null);
-          setParticipants([]);
+          if (payload.old?.id !== roomId) return;
+          clearLocalRoom();
           showToast('Room was closed by the host', 'info');
           return;
         }
@@ -226,33 +279,23 @@ function GuestApp() {
           });
         }
       })
-      .subscribe();
+      .subscribe((status) => {
+        // Fires again after every reconnect, when events may have been missed
+        if (status === 'SUBSCRIBED') roomSync.sync();
+      });
 
     return () => {
+      roomSync.stop();
+      roomSyncRef.current = null;
+      setConnectionLost(false);
+      clearInterval(refreshTimer);
+      document.removeEventListener('visibilitychange', handleWake);
+      window.removeEventListener('online', handleWake);
+      window.removeEventListener('offline', handleWake);
       supabase.removeChannel(channel);
     };
     // eslint-disable-next-line
-  }, [roomId, guestProfile]);
-
-  const fetchRoomData = async () => {
-    const { data: r, error } = await supabase.from('rooms').select('*').eq('id', roomId).single();
-    if (error || !r) {
-      clearLocalRoom();
-      return;
-    }
-    setRoomData(r);
-    fetchParticipants();
-  };
-
-  const fetchParticipants = async () => {
-    const { data: p } = await supabase
-      .from('participants').select('*')
-      .eq('room_id', roomId)
-      .order('joined_at', { ascending: true });
-    if (p) {
-      setParticipants(p);
-    }
-  };
+  }, [roomId, guestProfile, authUserId]);
 
   const myParticipant = participants.find(user => user.guest_id === guestProfile?.id) || null;
 
@@ -339,6 +382,7 @@ function GuestApp() {
       if (error) {
         return showToast(error.message || 'Could not start game.', 'error');
       }
+      refreshRoom();
       showToast('Game started', 'success');
     },
     updatePickMode: async (val) => {
@@ -346,18 +390,21 @@ function GuestApp() {
       if (error) {
         return showToast('Could not update picking mode. Try again.', 'error');
       }
+      refreshRoom();
     },
     updatePriceRule: async (val) => {
       const { error } = await updateRoomSettings(roomId, { priceRule: val });
       if (error) {
         return showToast('Could not update budget. Try again.', 'error');
       }
+      refreshRoom();
     },
     toggleHostMaster: async (val) => {
       const { error } = await updateRoomSettings(roomId, { hostCanViewMaster: val });
       if (error) {
         return showToast('Could not update this setting. Try again.', 'error');
       }
+      refreshRoom();
     },
     saveWishlist: async (val) => {
       const { error } = await saveWishlistRpc(roomId, val);
@@ -369,8 +416,8 @@ function GuestApp() {
     pickNumber: async (num) => {
       if (!myParticipant) return;
       const { error, errorTitle } = await pickGiftRpc(roomId, num);
+      refreshRoom();
       if (error) {
-        fetchParticipants();
         return showToast(errorTitle || 'Could not save your pick. Try again.', 'warning');
       }
     },
@@ -391,6 +438,7 @@ function GuestApp() {
         if (error) {
           return showToast('Could not reveal results. Try again.', 'error');
         }
+        refreshRoom();
       }
     },
     resetGame: async () => {
@@ -405,6 +453,7 @@ function GuestApp() {
           return showToast('Could not reset game. Try again.', 'error');
         }
         setRoomResults(null);
+        refreshRoom();
         showToast('Game reset', 'info');
       }
     },
@@ -438,10 +487,18 @@ function GuestApp() {
       return;
     }
     let active = true;
-    getRoomResults(roomId).then((res) => {
-      if (active) setRoomResults(res);
-    });
-    return () => { active = false; };
+    let retryTimer = null;
+    const loadResults = async () => {
+      const res = await getRoomResults(roomId);
+      if (!active) return;
+      if (res) setRoomResults(res);
+      else retryTimer = setTimeout(loadResults, 4000);
+    };
+    loadResults();
+    return () => {
+      active = false;
+      clearTimeout(retryTimer);
+    };
   }, [roomId, isGameOver, roomData?.reveal_phase, roomData?.host_id]);
 
   const currentAvatarUrl = guestProfile
@@ -678,6 +735,10 @@ function GuestApp() {
             <X size={16} strokeWidth={1.75} />
           </button>
         </div>
+      )}
+
+      {connectionLost && (
+        <div className="connection-pill" role="status">Connection lost. Reconnecting...</div>
       )}
 
       <div className={`main-content${roomData?.reveal_phase ? ' results-layout' : ''}`}>

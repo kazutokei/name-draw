@@ -25,11 +25,12 @@ function GameArea({
   const [showMasterList, setShowMasterList] = useState(false);
   const pickedCount = Math.max(0, players.length - unpickedPlayers.length);
 
+  const myPlayerId = myPlayer?.id;
   useEffect(() => {
-    if (myPlayer) {
+    if (myPlayerId) {
       setShowMasterList(false);
     }
-  }, [myPlayer]);
+  }, [myPlayerId]);
 
   return (
     <div className="game-card">

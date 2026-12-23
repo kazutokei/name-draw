@@ -93,7 +93,9 @@ function ResultsView({ players, myPlayer, isHost = false, showMasterList, isReve
             )}
           </>
         ) : (
-          <p style={{ color: 'var(--ink-2)', margin: 0 }}>No number selected</p>
+          <p style={{ color: 'var(--ink-2)', margin: 0 }}>
+            {myPlayer && myPlayer.picked_number !== null ? 'Loading your match...' : 'No number selected'}
+          </p>
         )}
       </div>
 
