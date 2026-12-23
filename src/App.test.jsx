@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Swal from 'sweetalert2';
 import App from './App';
-import { showToast } from './services/alertService';
+import { showToast, clearToasts } from './services/alertService';
 
 // No test may reach the real Supabase project
 vi.mock('./services/supabaseClient', () => ({
@@ -19,7 +19,10 @@ beforeEach(() => {
   window.history.pushState({}, '', '/');
 });
 
-afterEach(() => Swal.close());
+afterEach(() => {
+  act(() => clearToasts());
+  Swal.close();
+});
 
 const saveProfile = () => localStorage.setItem('xmas_guest_profile', JSON.stringify({
   id: 'user-1', name: 'Ann', avatarId: 1, expiresAt: Date.now() + 100000,
@@ -49,11 +52,36 @@ test('the privacy page states the 60-day limit', () => {
 });
 
 test('a player name containing HTML is shown as plain text', () => {
+  window.history.pushState({}, '', '/privacy');
+  render(<App />);
   const name = '<img src=x onerror=alert(1)>';
-  showToast(`${name} joined the room`);
-  const title = document.querySelector('.swal2-title');
-  expect(title.textContent).toContain(name);
-  expect(title.querySelector('img')).toBeNull();
+  act(() => {
+    showToast(`${name} joined the room`, 'info');
+  });
+  const message = screen.getByText(`${name} joined the room`);
+  expect(message).toBeInTheDocument();
+  expect(message.querySelector('img')).toBeNull();
+});
+
+test('multiple rapid toasts stack up to 3 and can be dismissed', () => {
+  window.history.pushState({}, '', '/privacy');
+  render(<App />);
+  act(() => {
+    showToast('Alice joined the room', 'info');
+    showToast('Bob joined the room', 'info');
+    showToast('Cara joined the room', 'info');
+    showToast('Dan joined the room', 'info');
+  });
+
+  expect(screen.queryByText('Alice joined the room')).toBeNull();
+  expect(screen.getByText('Bob joined the room')).toBeInTheDocument();
+  expect(screen.getByText('Cara joined the room')).toBeInTheDocument();
+  expect(screen.getByText('Dan joined the room')).toBeInTheDocument();
+
+  const dismissButtons = screen.getAllByRole('button', { name: 'Dismiss notification' });
+  userEvent.click(dismissButtons[0]);
+  expect(screen.queryByText('Bob joined the room')).toBeNull();
+  expect(screen.getByText('Cara joined the room')).toBeInTheDocument();
 });
 
 test('chips can be changed with the arrow keys', async () => {

@@ -3,10 +3,12 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 import GuestApp from './pages/GuestApp';
 import LegalPage from './pages/LegalPage';
+import ToastViewport from './components/ToastViewport';
 
 function App() {
   return (
     <BrowserRouter>
+      <ToastViewport />
       <Routes>
         {/* Guest-facing site — no login required */}
         <Route path="/" element={<GuestApp />} />

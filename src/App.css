@@ -1438,3 +1438,145 @@ html[data-reduce-motion="true"] .skeleton-box {
   font-size: 0.8rem;
   color: var(--ink-3);
 }
+
+/* ------------------------------------------------------------
+   TOAST NOTIFICATIONS
+   Theme-aware dark frosted pills that sit cleanly above the
+   bright frosted cards and stack up to 3 rapid room events.
+   ------------------------------------------------------------ */
+.toast-viewport {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.toast-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 11px;
+  border-radius: 14px;
+  background: var(--night-900);
+  background: color-mix(in srgb, var(--night-900) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(5, 12, 35, 0.38), 0 2px 6px rgba(5, 12, 35, 0.22);
+  color: #ffffff;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: toast-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+.toast-pill--success .toast-icon {
+  background: rgba(74, 222, 128, 0.18);
+  color: #6ee7b7;
+}
+
+.toast-pill--warning .toast-icon {
+  background: rgba(255, 200, 87, 0.2);
+  color: var(--gold);
+}
+
+.toast-pill--error .toast-icon {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fca5a5;
+}
+
+.toast-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.toast-close:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-viewport {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    max-width: none;
+    align-items: center;
+  }
+
+  .toast-pill {
+    max-width: 100%;
+    animation-name: toast-in-mobile;
+  }
+
+  @keyframes toast-in-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-pill {
+    animation: none;
+  }
+}

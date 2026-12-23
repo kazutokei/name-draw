@@ -44,22 +44,95 @@ export const showConfirm = async (title, text, confirmText = 'Yes, do it!') => {
   return result.isConfirmed;
 };
 
-// 3. Toast Notification
-export const showToast = (title, icon = 'success') => {
-  const Toast = Swal.mixin({
-    toast: true,
-    position: window.matchMedia && window.matchMedia('(max-width: 600px)').matches ? 'bottom' : 'top-end',
-    showConfirmButton: false,
-    timer: 2200,
-    timerProgressBar: true,
-    didOpen: (toast) => {
-      toast.addEventListener('mouseenter', Swal.stopTimer)
-      toast.addEventListener('mouseleave', Swal.resumeTimer)
-    }
-  });
+// 3. Toast Notification (lightweight queued store rendered by ToastViewport)
+const MAX_TOASTS = 3;
+const TOAST_DURATION_MS = 2800;
 
-  Toast.fire({
-    icon: icon,
-    titleText: title
+let nextToastId = 1;
+let toasts = [];
+const timers = new Map();
+const listeners = new Set();
+
+const notify = () => {
+  listeners.forEach((listener) => listener());
+};
+
+const scheduleDismiss = (id, delay) => {
+  const existing = timers.get(id);
+  if (existing) clearTimeout(existing.handle);
+  const startedAt = Date.now();
+  const handle = setTimeout(() => {
+    dismissToast(id);
+  }, delay);
+  timers.set(id, { handle, startedAt, remaining: delay });
+};
+
+export const dismissToast = (id) => {
+  const timer = timers.get(id);
+  if (timer) {
+    clearTimeout(timer.handle);
+    timers.delete(id);
+  }
+  const next = toasts.filter((t) => t.id !== id);
+  if (next.length !== toasts.length) {
+    toasts = next;
+    notify();
+  }
+};
+
+export const pauseToast = (id) => {
+  const timer = timers.get(id);
+  if (!timer || !timer.handle) return;
+  clearTimeout(timer.handle);
+  const elapsed = Date.now() - timer.startedAt;
+  timers.set(id, {
+    handle: null,
+    startedAt: 0,
+    remaining: Math.max(400, timer.remaining - elapsed),
   });
+};
+
+export const resumeToast = (id) => {
+  const timer = timers.get(id);
+  if (!timer || timer.handle) return;
+  scheduleDismiss(id, timer.remaining);
+};
+
+export const clearToasts = () => {
+  timers.forEach((timer) => {
+    if (timer.handle) clearTimeout(timer.handle);
+  });
+  timers.clear();
+  if (toasts.length > 0) {
+    toasts = [];
+    notify();
+  }
+};
+
+export const getToasts = () => toasts;
+
+export const subscribeToasts = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export const showToast = (title, icon = 'success') => {
+  const message = String(title ?? '').trim();
+  if (!message) return null;
+
+  const id = nextToastId++;
+  const type = ['success', 'info', 'warning', 'error'].includes(icon) ? icon : 'info';
+
+  const next = [...toasts, { id, message, type }];
+  while (next.length > MAX_TOASTS) {
+    const evicted = next.shift();
+    const timer = timers.get(evicted.id);
+    if (timer?.handle) clearTimeout(timer.handle);
+    timers.delete(evicted.id);
+  }
+
+  toasts = next;
+  scheduleDismiss(id, TOAST_DURATION_MS);
+  notify();
+  return id;
 };
