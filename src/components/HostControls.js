@@ -1,7 +1,7 @@
 import React from 'react';
 import { RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 
-function HostControls({ isRevealed, actions, canViewMasterList = false, showMasterList = false, onToggleMasterList, hasSecretResult = false }) {
+function HostControls({ isRevealed, actions, canViewMasterList = false, showMasterList = false, onToggleMasterList, hasSecretResult = false, pendingPlayers = [] }) {
   return (
     <div style={{
       background: 'var(--frost-50)',
@@ -127,6 +127,22 @@ function HostControls({ isRevealed, actions, canViewMasterList = false, showMast
           <span>Reset game</span>
         </button>
       </div>
+
+      {pendingPlayers.length > 0 && (
+        <details className="host-players">
+          <summary>Someone not around?</summary>
+          <ul>
+            {pendingPlayers.map((p) => (
+              <li key={p.id}>
+                <span>{p.left_at ? `${p.name} (left)` : p.name}</span>
+                <button type="button" onClick={() => actions.pickForPlayer(p)} aria-label={`Pick for ${p.name}`}>
+                  Pick for them
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

@@ -45,6 +45,8 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
     setTimeout(() => setIsSaved(false), 2000);
   };
 
+  const removable = players.filter((p) => p.id !== myPlayer?.id);
+
   const showEyebrow = Boolean(
     occasionLabel
     && occasionLabel !== 'Other'
@@ -481,6 +483,22 @@ function Lobby({ roomCode, occasionName = '', occasionLabel = '', players, myPla
                 Allow me to view master list <span style={{ color: 'var(--ink-3)' }}>(shown to all players)</span>
               </span>
             </label>
+          )}
+
+          {removable.length > 0 && (
+            <details className="host-players" style={{ marginBottom: '12px' }} open={removable.some((p) => p.left_at) || undefined}>
+              <summary>Manage players</summary>
+              <ul>
+                {removable.map((p) => (
+                  <li key={p.id}>
+                    <span>{p.left_at ? `${p.name} (left)` : p.name}</span>
+                    <button type="button" onClick={() => actions.removePlayer(p)} aria-label={`Remove ${p.name}`}>
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
 
           <div className="lobby-host-actions" style={{

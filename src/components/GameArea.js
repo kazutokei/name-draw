@@ -51,7 +51,7 @@ function GameArea({
           isMyTurn ? (
             <h2 style={{ margin: 0, color: 'var(--night-700)', fontWeight: 600 }}>Your turn</h2>
           ) : (
-            <h2 style={{ margin: 0, color: 'var(--ink-2)', fontWeight: 500 }}>Waiting for {activePlayer.name}</h2>
+            <h2 style={{ margin: 0, color: 'var(--ink-2)', fontWeight: 500 }}>Waiting for {activePlayer.name}{activePlayer.left_at ? ' (left)' : ''}</h2>
           )
         ) : null}
       </div>
@@ -63,7 +63,7 @@ function GameArea({
           </div>
           {unpickedPlayers.length > 0 && (
             <div className="pick-progress-pending">
-              Still waiting on: {unpickedPlayers.map((p) => p.name).join(', ')}
+              Still waiting on: {unpickedPlayers.map((p) => (p.left_at ? `${p.name} (left)` : p.name)).join(', ')}
             </div>
           )}
         </div>
@@ -97,6 +97,7 @@ function GameArea({
           showMasterList={showMasterList}
           onToggleMasterList={() => setShowMasterList(!showMasterList)}
           hasSecretResult={!!myPlayer}
+          pendingPlayers={showResults ? [] : unpickedPlayers.filter((p) => p.id !== myPlayer?.id)}
         />
       )}
 

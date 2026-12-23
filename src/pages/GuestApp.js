@@ -12,6 +12,8 @@ import {
   updateMyProfileInRoom,
   startGame as startGameRpc,
   pickGift as pickGiftRpc,
+  pickForPlayer as pickForPlayerRpc,
+  removePlayer as removePlayerRpc,
   revealRoom,
   getRoomResults,
   resetGame as resetGameRpc,
@@ -231,6 +233,10 @@ function GuestApp() {
       if (payload.eventType === 'UPDATE') {
         const row = payload.new;
         if (!row) return;
+        const before = participantsRef.current.find((p) => p.id === row.id);
+        if (before && row.guest_id !== guestProfile.id && Boolean(before.left_at) !== Boolean(row.left_at)) {
+          showToast(`${row.name} ${row.left_at ? 'left the game' : 'is back'}`, 'info');
+        }
         setParticipants((prev) => {
           const exists = prev.some((p) => p.id === row.id);
           return exists
@@ -311,12 +317,20 @@ function GuestApp() {
     if (!roomId) return;
 
     if (isHost) {
-      const others = participants.filter((p) => p.guest_id !== guestProfile?.id);
+      const everyoneElse = participants.filter((p) => p.guest_id !== guestProfile?.id);
+      const others = everyoneElse.filter((p) => !p.left_at);
       if (others.length > 0) {
         const nextHost = others[0];
         const ok = await showConfirm(
           'Leave room?',
           `Host controls will pass to ${nextHost.name}.`,
+          'Leave'
+        );
+        if (!ok) return;
+      } else if (roomData?.is_started && everyoneElse.length > 0) {
+        const ok = await showConfirm(
+          'Leave active game?',
+          'Everyone else has left. The room stays open, so anyone can come back with the room code.',
           'Leave'
         );
         if (!ok) return;
@@ -339,7 +353,7 @@ function GuestApp() {
     if (roomData?.is_started) {
       const ok = await showConfirm(
         'Leave active game?',
-        'Your spot will stay in this round so the remaining picks still match up.',
+        "Your spot will stay in this round so the remaining picks still match up. If you haven't picked, the host can pick for you.",
         'Leave'
       );
       if (!ok) return;
@@ -378,6 +392,15 @@ function GuestApp() {
   // --- GAME ACTIONS (all enforced server-side via Postgres RPCs) ---
   const actions = {
     startGame: async () => {
+      const gone = participants.filter((p) => p.left_at);
+      if (gone.length > 0) {
+        const ok = await showConfirm(
+          'Start with players who left?',
+          `${gone.map((p) => p.name).join(', ')} left earlier but ${gone.length === 1 ? 'is' : 'are'} still on the player list. Remove them first if they aren't taking part.`,
+          'Start anyway'
+        );
+        if (!ok) return;
+      }
       const { error } = await startGameRpc(roomId);
       if (error) {
         return showToast(error.message || 'Could not start game.', 'error');
@@ -419,6 +442,32 @@ function GuestApp() {
       refreshRoom();
       if (error) {
         return showToast(errorTitle || 'Could not save your pick. Try again.', 'warning');
+      }
+    },
+    pickForPlayer: async (player) => {
+      const ok = await showConfirm(
+        `Pick for ${player.name}?`,
+        `They'll get a random free gift number. ${player.name} stays in the draw, so someone will still be matched with them. Check they're still taking part.`,
+        'Pick for them'
+      );
+      if (!ok) return;
+      const { error } = await pickForPlayerRpc(roomId, player.id);
+      refreshRoom();
+      if (error) {
+        return showToast('Could not pick for them. Try again.', 'error');
+      }
+    },
+    removePlayer: async (player) => {
+      const ok = await showConfirm(
+        `Remove ${player.name}?`,
+        'They can join again with the room code.',
+        'Remove'
+      );
+      if (!ok) return;
+      const { error } = await removePlayerRpc(roomId, player.id);
+      refreshRoom();
+      if (error) {
+        return showToast('Could not remove this player. Try again.', 'error');
       }
     },
     revealAll: async () => {

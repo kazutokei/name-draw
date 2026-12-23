@@ -134,6 +134,22 @@ export const pickGift = async (roomId, number) => {
   return { error: null };
 };
 
+export const pickForPlayer = async (roomId, participantId) => {
+  const { error } = await supabase.rpc('pick_for_player', {
+    p_room_id: roomId,
+    p_participant_id: participantId,
+  });
+  return { error };
+};
+
+export const removePlayer = async (roomId, participantId) => {
+  const { error } = await supabase.rpc('remove_player', {
+    p_room_id: roomId,
+    p_participant_id: participantId,
+  });
+  return { error };
+};
+
 export const revealRoom = async (roomId) => {
   const { error } = await supabase.rpc('reveal_room', { p_room_id: roomId });
   return { error };

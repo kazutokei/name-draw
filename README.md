@@ -9,7 +9,7 @@ A real-time web app for drawing names at any occasion: Secret Santa, Eid, New Ye
 - **Flexible Picking Modes:** Choose **Pick anytime** (async — friends join first, then pick in any order whenever they're free, with an *"X of Y picked"* progress tracker) or **Live turns** (classic one-by-one turn order for in-person parties).
 - **Instant rooms:** Any guest can create a room and become its host, or join an existing room with a code.
 - **Real-Time Multiplayer:** Instant state synchronization across all players using Supabase Realtime subscriptions.
-- **Host Controls:** The room host chooses the picking mode, sets the budget, starts the game, reveals the final results, or resets the room.
+- **Host Controls:** The room host chooses the picking mode, sets the budget, starts the game, reveals the final results, or resets the room. They can also remove players in the lobby and pick for someone who isn't around.
 - **Transparent Master List (Optional):** A playing host can opt in to view who got whose gift once all picks are in, with a clear notice shown to all participants.
 - **Privacy & Terms:** Built-in `/privacy` and `/terms` pages explaining guest profile storage and room data usage.
 - **Room Codes & Invite Links:** Secure, randomly generated 6-letter room codes and one-click shareable invite links (`/?room=CODE`) keep each party private and easy to rejoin.
