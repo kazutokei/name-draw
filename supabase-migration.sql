@@ -230,6 +230,16 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'participants_avatar_url_len_chk') THEN
     ALTER TABLE public.participants ADD CONSTRAINT participants_avatar_url_len_chk CHECK (avatar_url IS NULL OR char_length(avatar_url) <= 8000) NOT VALID;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'participants_avatar_url_safe_chk') THEN
+    ALTER TABLE public.participants ADD CONSTRAINT participants_avatar_url_safe_chk CHECK (
+      avatar_url IS NULL
+      OR avatar_url = ''
+      OR (
+        avatar_url LIKE 'data:image/svg+xml;utf8,%'
+        AND avatar_url !~* '(<script|%3cscript|javascript:|on[a-z]+\s*=|on[a-z]+%3d)'
+      )
+    ) NOT VALID;
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'participants_wishlist_len_chk') THEN
     ALTER TABLE public.participants ADD CONSTRAINT participants_wishlist_len_chk CHECK (wishlist IS NULL OR char_length(wishlist) <= 300) NOT VALID;
   END IF;
@@ -342,7 +352,12 @@ BEGIN
   IF p_join_as_player AND (char_length(v_player_name) < 1 OR char_length(v_player_name) > 40) THEN
     RAISE EXCEPTION 'Invalid player name';
   END IF;
-  IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
+  IF char_length(coalesce(p_avatar_url, '')) > 8000 OR (
+    coalesce(p_avatar_url, '') <> '' AND (
+      coalesce(p_avatar_url, '') NOT LIKE 'data:image/svg+xml;utf8,%'
+      OR coalesce(p_avatar_url, '') ~* '(<script|%3cscript|javascript:|on[a-z]+\s*=|on[a-z]+%3d)'
+    )
+  ) THEN
     RAISE EXCEPTION 'Invalid avatar URL';
   END IF;
 
@@ -424,7 +439,12 @@ BEGIN
     IF char_length(v_player_name) < 1 OR char_length(v_player_name) > 40 THEN
       RAISE EXCEPTION 'Invalid player name';
     END IF;
-    IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
+    IF char_length(coalesce(p_avatar_url, '')) > 8000 OR (
+      coalesce(p_avatar_url, '') <> '' AND (
+        coalesce(p_avatar_url, '') NOT LIKE 'data:image/svg+xml;utf8,%'
+        OR coalesce(p_avatar_url, '') ~* '(<script|%3cscript|javascript:|on[a-z]+\s*=|on[a-z]+%3d)'
+      )
+    ) THEN
       RAISE EXCEPTION 'Invalid avatar URL';
     END IF;
 
@@ -592,7 +612,12 @@ BEGIN
   IF char_length(v_clean_name) < 1 OR char_length(v_clean_name) > 40 THEN
     RAISE EXCEPTION 'Invalid player name';
   END IF;
-  IF char_length(coalesce(p_avatar_url, '')) > 8000 THEN
+  IF char_length(coalesce(p_avatar_url, '')) > 8000 OR (
+    coalesce(p_avatar_url, '') <> '' AND (
+      coalesce(p_avatar_url, '') NOT LIKE 'data:image/svg+xml;utf8,%'
+      OR coalesce(p_avatar_url, '') ~* '(<script|%3cscript|javascript:|on[a-z]+\s*=|on[a-z]+%3d)'
+    )
+  ) THEN
     RAISE EXCEPTION 'Invalid avatar URL';
   END IF;
 
